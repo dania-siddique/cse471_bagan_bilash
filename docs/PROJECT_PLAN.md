@@ -6,8 +6,8 @@
 | **Project** | Bagan Bilash: a gardening community and plant marketplace |
 | **Team** | Dania Siddique (lead, integration) · Mahidur Rahman · Iftekher Akash · Mrittika Devi Mati |
 | **Repository** | github.com/dania-siddique/cse471_bagan_bilash |
-| **Document version** | 2.1, 18 December 2026 (2.0 = rebuild; 2.1 = planting guide moved to the database) |
-| **Status** | Version 2.1 delivered: all 12 features working, 37 automated tests passing |
+| **Document version** | 2.2 FINAL, 18 December 2026 (2.0 = rebuild; 2.1 = planting guide moved to the database; 2.2 = final release) |
+| **Status** | **Final.** Accepted by the team lead. All 12 features working, 37 automated tests passing, released as git tag `v2.2-final` |
 
 ---
 
@@ -57,7 +57,7 @@ Urban gardeners in Dhaka grow plants on balconies and rooftops but have no singl
 - Simulated live delivery tracking on a real map of Dhaka
 - Admin dashboard (statistics, members, roles, transactions)
 
-**Out of scope** (possible future work, section 15)
+**Out of scope** (possible future work, section 16)
 - Real payment gateway integration (real money)
 - Real courier GPS (positions are simulated)
 - Email or SMS notifications
@@ -168,25 +168,9 @@ Priority uses MoSCoW: **M**ust, **S**hould, **C**ould.
 
 ### 7.1 Architecture (MVC)
 
-```
-Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
-                                 │  SessionMiddleware (signed login cookie)
-                                 │  StaticFiles (/static: css, js, images, uploads)
-                                 ▼
-                        Controllers (app/controllers/*.py)   ← C: one router per feature area
-                          │            │
-              uses        │            │ renders
-                          ▼            ▼
-       Services (app/services)    Views: Jinja2 templates (app/templates)   ← V
-       plant_guide, wiki, uploads,
-       tracking, chat_manager ──► Wikipedia API (plants not in our guide)
-                          │
-                          ▼
-              Models (app/models/*.py, SQLAlchemy)   ← M
-                          │
-                          ▼
-                 SQLite database (bagan_bilash.db)
-```
+![System architecture](architecture.png)
+
+A request goes from the browser to the FastAPI app, which hands it to a **controller**. The controller uses **services** for shared logic, reads and writes data through the **models**, and renders a **view** (an HTML template) that goes back to the browser. External services: OpenStreetMap (map tiles) and Wikipedia (only for plants that are not in our guide).
 
 ### 7.2 Technology choices
 
@@ -233,20 +217,32 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 
 ## 8. Work breakdown structure
 
-1. **Project management**
-   1.1 Collect every member's code · 1.2 Merge the branches · 1.3 Write this plan
-2. **Foundation** (Dania)
-   2.1 Config and database · 2.2 Password hashing and login checks · 2.3 Base layout, CSS, flash messages · 2.4 Error pages
-3. **Module 1: Accounts & Community**
-   3.1 F1 Accounts and profiles · 3.2 F2 WebSocket chat and admin inbox · 3.3 F3 Posts and challenges
-4. **Module 2: Plant Care & Sharing**
-   4.1 F4 Guide table, admin management, search, Wikipedia lookup, shop links · 4.2 F5 Reminders · 4.3 F6 Donations · 4.4 F7 Swaps and safe uploads
-5. **Module 3: Marketplace**
-   5.1 F8 Listings · 5.2 F9 Checkout · 5.3 F10 Transactions · 5.4 F11 Tracking simulation and map · 5.5 F12 Admin dashboard
-6. **Quality**
-   6.1 Automated tests per module · 6.2 Manual run-through and screenshots
-7. **Delivery**
-   7.1 README and plan · 7.2 Study guide · 7.3 Publish to GitHub; archive the old repository
+| WBS ID | Phase | Work package | Owner |
+|---|---|---|---|
+| 1.1 | Project management | Collect every member's code | Dania |
+| 1.2 | Project management | Merge the branches | Dania |
+| 1.3 | Project management | Write this plan | Dania |
+| 2.1 | Foundation | Config and database | Dania |
+| 2.2 | Foundation | Password hashing and login checks | Dania |
+| 2.3 | Foundation | Base layout, CSS, flash messages | Dania |
+| 2.4 | Foundation | Error pages | Dania |
+| 3.1 | Module 1: Accounts & Community | F1 Accounts and profiles | Dania |
+| 3.2 | Module 1: Accounts & Community | F2 WebSocket chat and admin inbox | Dania |
+| 3.3 | Module 1: Accounts & Community | F3 Posts and challenges | Akash |
+| 4.1 | Module 2: Plant Care & Sharing | F4 Guide table, admin management, search, Wikipedia lookup, shop links | Dania |
+| 4.2 | Module 2: Plant Care & Sharing | F5 Reminders | Dania |
+| 4.3 | Module 2: Plant Care & Sharing | F6 Donations | Mrittika |
+| 4.4 | Module 2: Plant Care & Sharing | F7 Swaps and safe uploads | Mrittika |
+| 5.1 | Module 3: Marketplace | F8 Listings | Mahidur |
+| 5.2 | Module 3: Marketplace | F9 Checkout | Mahidur, Akash |
+| 5.3 | Module 3: Marketplace | F10 Transactions | Akash |
+| 5.4 | Module 3: Marketplace | F11 Tracking simulation and map | Mrittika |
+| 5.5 | Module 3: Marketplace | F12 Admin dashboard | Akash |
+| 6.1 | Quality | Automated tests per module | All |
+| 6.2 | Quality | Manual run-through and screenshots | All |
+| 7.1 | Delivery | README and plan | Dania |
+| 7.2 | Delivery | Study guide | Dania |
+| 7.3 | Delivery | Publish to GitHub; archive the old repository | Dania |
 
 ## 9. Schedule and milestones
 
@@ -273,6 +269,7 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 | M7 | Tests and screenshots | 29 tests passing; 24 page screenshots | Done |
 | M8 | Publish | `cse471_bagan_bilash` on GitHub; old repository archived | Done |
 | M9 | Version 2.1: guide in the database | Admin guide management, Wikipedia lookup, guide and shop linked; 37 tests | Done |
+| M10 | Final release (v2.2) | Layout tidied, screenshots retaken, documents finalised, tag `v2.2-final` pushed | Done |
 
 ## 10. Risk register
 
@@ -283,9 +280,9 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 | R3 | Secrets (API keys) committed to git | Medium | High | `.gitignore` excludes `.env` and databases; the history was scanned before publishing; the HuggingFace key dependency was removed |
 | R4 | Security holes (plain-text passwords, XSS, unsafe uploads) | High (they existed) | High | Hashing, template auto-escaping, upload checks, permission checks, all covered by tests |
 | R5 | External services fail during the demo | Medium | Medium | Our own guides work offline; the Wikipedia lookup fails politely; payments and courier are simulated; only map tiles and Wikipedia need internet |
-| R8 | Wikipedia blocks us for too many requests (HTTP 429) | Low | Low | One request per search, results cached, polite User-Agent, friendly message instead of an error |
 | R6 | Library upgrades break the app | Medium | Medium | Exact versions pinned in `requirements.txt` |
 | R7 | Not enough time before the viva | Medium | Medium | Features prioritised with MoSCoW; demo data script ready |
+| R8 | Wikipedia blocks us for too many requests (HTTP 429) | Low | Low | One request per search, results cached, polite User-Agent, friendly message instead of an error |
 
 ## 11. Testing plan
 
@@ -334,7 +331,18 @@ A feature is done when: (1) its requirements in section 6.2 work in the browser;
 | Screenshots of the app and tests | `docs/screenshots/` (30 images) |
 | Original code of every member | git tag `v0-original-merged` (folder `legacy/`) |
 
-## 15. Future work
+## 15. Sign-off
+
+| Item | Result |
+|---|---|
+| All requirements in section 6.2 working in the browser | Yes |
+| Automated tests | 37 / 37 passing |
+| Screenshots of every page and the test run | `docs/screenshots/` (30 images) |
+| Everyone's original code preserved | Tag `v0-original-merged` |
+| Final version | Tag `v2.2-final` on `master` |
+| Accepted by | Dania Siddique (team lead), 18 December 2026 |
+
+## 16. Future work
 
 - Real bKash/Nagad sandbox payments; email receipts
 - Members suggest guide edits; admins approve them

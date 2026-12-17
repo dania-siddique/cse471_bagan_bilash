@@ -85,6 +85,10 @@ run.py               starts the server
 - [Project plan](docs/PROJECT_PLAN.md) ([Word version](docs/PROJECT_PLAN.docx)): goals, requirements, design, schedule, risks, testing
 - [Screenshots](docs/screenshots/) of every page and of the test run
 
+## Status
+
+**Final (v2.2, December 2026).** 12 features, 37 tests passing. The final version is tagged `v2.2-final`.
+
 ## History
 
 Each member first built their part separately in spring 2025, on separate branches. In December 2026 all
