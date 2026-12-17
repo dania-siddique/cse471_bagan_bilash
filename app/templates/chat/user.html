@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Chat with admin{% endblock %}
+{% block content %}
+<div class="card chat">
+  <h1>Ask an admin</h1>
+  <p class="muted">Plant looking sick? Order question? An admin replies here in real time.</p>
+  <div id="chat-box" class="chat-box" data-me="user">
+    {% for m in messages %}
+      <div class="msg {{ 'theirs' if m.from_admin else 'mine' }}">
+        <b>{{ "Admin" if m.from_admin else "You" }}</b> <span class="time">{{ m.created_at.strftime("%I:%M %p") }}</span>
+        <div>{{ m.content }}</div>
+      </div>
+    {% else %}
+      <p class="muted empty">No messages yet. Say hello!</p>
+    {% endfor %}
+  </div>
+  <form id="chat-form" class="chat-form">
+    <input id="chat-input" placeholder="Type a message…" autocomplete="off" maxlength="1000" required>
+    <button class="btn">Send</button>
+  </form>
+  <p id="chat-status" class="muted small"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/chat.js"></script>{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Checkout</h1>
+  <div class="row">
+    <img class="thumb" src="{{ listing.image_url }}" alt="">
+    <div><b>{{ listing.name }}</b><br>{{ listing.price | taka }} each · {{ listing.stock }} in stock<br>
+      <span class="muted small">Seller: {{ listing.seller.username }}</span></div>
+  </div>
+  <form method="post" action="/shop/{{ listing.id }}/buy" class="form">
+    <label>Quantity <input type="number" name="quantity" value="1" min="1" max="{{ listing.stock }}" required></label>
+    <label>Delivery address <textarea name="address" rows="2" required minlength="5" placeholder="House, road, area, Dhaka"></textarea></label>
+    <label>Phone <input name="phone" required pattern="\+?[0-9]{6,15}" placeholder="01XXXXXXXXX"></label>
+    <fieldset>
+      <legend>Payment method</legend>
+      {% for m in methods %}
+        <label class="radio"><input type="radio" name="method" value="{{ m }}" {{ "checked" if loop.first }}> {{ m }}</label>
+      {% endfor %}
+    </fieldset>
+    <p class="muted small">Payments are simulated for this project: online methods are marked Paid at once,
+      Cash on Delivery is marked Paid when the courier delivers.</p>
+    <button class="btn">Place order</button>
+  </form>
+</div>
+{% endblock %}

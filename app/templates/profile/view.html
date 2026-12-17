@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ person.username }}{% endblock %}
+{% block content %}
+<div class="card profile">
+  <img class="avatar xl" src="{{ person.avatar_url }}" alt="">
+  <div>
+    <h1>{{ person.display_name }} {% if person.is_admin %}<span class="badge">Admin</span>{% endif %}</h1>
+    <p class="muted">@{{ person.username }} · member since {{ person.created_at.strftime("%b %Y") }}</p>
+    <p>{{ person.bio or "No bio yet." }}</p>
+    {% if current_user and current_user.id == person.id %}<a class="btn small" href="/profile/edit">Edit profile</a>{% endif %}
+  </div>
+</div>
+
+{% if listings %}
+<h2>Plants for sale</h2>
+<div class="grid plants">{% for p in listings %}{% include "shop/_card.html" %}{% endfor %}</div>
+{% endif %}
+
+{% if swaps %}
+<h2>Open swaps</h2>
+<ul class="list">{% for s in swaps %}<li><b>{{ s.plant_name }}</b> → wants {{ s.wants }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% if posts %}
+<h2>Recent posts</h2>
+<ul class="list">{% for post in posts %}<li><b>{{ post.title }}</b> <span class="muted">{{ post.created_at | when }}</span></li>{% endfor %}</ul>
+{% endif %}
+<p><a href="/members">← All members</a></p>
+{% endblock %}

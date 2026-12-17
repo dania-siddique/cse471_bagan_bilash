@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Plant swap{% endblock %}
+{% block content %}
+<h1>Plant swap</h1>
+{% if current_user %}
+<div class="card">
+  <h2>Offer a swap</h2>
+  <form method="post" action="/swaps" enctype="multipart/form-data" class="form inline-form">
+    <label>I have <input name="plant_name" required maxlength="100" placeholder="Snake plant (medium pot)"></label>
+    <label>I want <input name="wants" required maxlength="150" placeholder="Any flowering plant"></label>
+    <label>Photo <input type="file" name="picture" accept="image/*"></label>
+    <button class="btn">Post offer</button>
+  </form>
+</div>
+
+{% if mine %}
+<h2>My offers</h2>
+<table class="table">
+  <thead><tr><th>Offer</th><th>Interested people</th><th></th></tr></thead>
+  <tbody>
+  {% for s in mine %}
+    <tr class="{{ 'muted' if not s.is_open }}">
+      <td><b>{{ s.plant_name }}</b> → {{ s.wants }}{% if not s.is_open %} <span class="badge">closed</span>{% endif %}</td>
+      <td>{% for i in s.interests %}<div><b>{{ i.user.username }}</b> ({{ i.user.email }}): “{{ i.message }}”</div>{% else %}<span class="muted">Nobody yet</span>{% endfor %}</td>
+      <td>{% if s.is_open %}<form method="post" action="/swaps/{{ s.id }}/close"><button class="btn small ghost">Close</button></form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% else %}
+<p><a href="/login?next=/swaps">Log in</a> to offer or answer a swap.</p>
+{% endif %}
+
+<h2>Open offers</h2>
+<div class="grid plants">
+{% for s in swaps %}
+  <div class="card plant">
+    <img src="{{ s.picture_url }}" alt="{{ s.plant_name }}">
+    <h3>{{ s.plant_name }}</h3>
+    <p class="small">Wants: <b>{{ s.wants }}</b></p>
+    <p class="muted small">by <a href="/profile/{{ s.owner.username }}">{{ s.owner.username }}</a> · {{ s.interests | length }} interested</p>
+    {% if current_user and current_user.id != s.owner_id %}
+      <form method="post" action="/swaps/{{ s.id }}/interest" class="form">
+        <input name="message" required maxlength="500" placeholder="I can offer a rose cutting">
+        <button class="btn small">I'm interested</button>
+      </form>
+    {% endif %}
+  </div>
+{% else %}
+  <p class="muted">No open swap offers.</p>
+{% endfor %}
+</div>
+{% endblock %}

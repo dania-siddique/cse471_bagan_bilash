@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Challenges{% endblock %}
+{% block content %}
+<h1>Gardening challenges</h1>
+{% if current_user and current_user.is_admin %}
+<div class="card">
+  <h2>New challenge</h2>
+  <form method="post" action="/challenges" class="form">
+    <label>Title <input name="title" required maxlength="150" placeholder="30-day rooftop herb challenge"></label>
+    <label>Description <textarea name="description" rows="2" required></textarea></label>
+    <button class="btn">Create</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="grid challenges">
+{% for c in challenges %}
+  <div class="card challenge">
+    <h3>{{ c.title }}</h3>
+    <p>{{ c.description }}</p>
+    <p class="muted small">{{ c.participants | length }} participant{{ "s" if c.participants | length != 1 }}:
+      {% for p in c.participants %}{{ p.user.username }}{{ ", " if not loop.last }}{% endfor %}</p>
+    {% if current_user %}
+      {% if c.id in joined %}
+        <span class="badge green">Joined</span>
+        <form method="post" action="/challenges/{{ c.id }}/leave" class="inline"><button class="btn small ghost">Leave</button></form>
+      {% else %}
+        <form method="post" action="/challenges/{{ c.id }}/join" class="inline"><button class="btn small">Join</button></form>
+      {% endif %}
+      {% if current_user.is_admin %}
+        <form method="post" action="/challenges/{{ c.id }}/delete" class="inline"><button class="btn small ghost">Delete</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+{% else %}
+  <p class="muted">No challenges yet.</p>
+{% endfor %}
+</div>
+{% endblock %}

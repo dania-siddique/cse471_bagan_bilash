@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<h1>Transaction history</h1>
+<div class="grid stats">
+  <div class="card stat"><span>Paid</span><b>{{ paid | taka }}</b></div>
+  <div class="card stat"><span>Pending (cash on delivery)</span><b>{{ pending | taka }}</b></div>
+  <div class="card stat"><span>Transactions</span><b>{{ transactions | length }}</b></div>
+</div>
+{% if transactions %}
+<table class="table">
+  <thead><tr><th>Reference</th><th>Date</th><th>Order</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for t in transactions %}
+    <tr><td><code>{{ t.reference }}</code></td><td>{{ t.created_at | when }}</td>
+      <td><a href="/orders/{{ t.order_id }}">#{{ t.order_id }}</a> {{ t.order.listing.name }}</td>
+      <td>{{ t.method }}</td><td>{{ t.amount | taka }}</td>
+      <td><span class="badge {{ 'green' if t.status == 'Paid' else 'amber' }}">{{ t.status }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No transactions yet.</p>{% endif %}
+{% endblock %}

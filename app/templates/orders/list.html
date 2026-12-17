@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% if orders %}
+<table class="table">
+  <thead><tr><th>Order</th><th>Plant</th><th>Total</th><th>Payment</th><th>Delivery</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td><a href="/orders/{{ o.id }}">#{{ o.id }}</a><br><span class="muted small">{{ o.created_at | when }}</span></td>
+      <td>{{ o.listing.name }} × {{ o.quantity }}</td>
+      <td>{{ o.total | taka }}</td>
+      <td>{{ o.transaction.method }} · <span class="badge {{ 'green' if o.transaction.status == 'Paid' else 'amber' }}">{{ o.transaction.status }}</span></td>
+      <td><span class="badge {{ 'green' if o.status == 'Delivered' }}">{{ o.status }}</span></td>
+      <td><a class="btn small ghost" href="/orders/{{ o.id }}/track">Track</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No orders yet. <a href="/shop">Visit the shop</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Edit your profile</h1>
+  {% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+  <form method="post" action="/profile/edit" enctype="multipart/form-data" class="form">
+    <div class="row">
+      <img class="avatar lg" src="{{ user.avatar_url }}" alt="Current photo">
+      <label>Profile photo <input type="file" name="picture" accept="image/*"></label>
+    </div>
+    <label>Full name <input name="full_name" value="{{ user.full_name or '' }}" maxlength="100"></label>
+    <label>Email <input type="email" name="email" value="{{ user.email }}" required></label>
+    <label>Bio <textarea name="bio" rows="3" maxlength="1000" placeholder="What do you grow?">{{ user.bio or '' }}</textarea></label>
+    <fieldset>
+      <legend>Change password (optional)</legend>
+      <label>Current password <input type="password" name="current_password"></label>
+      <label>New password <input type="password" name="new_password" minlength="6"></label>
+    </fieldset>
+    <button class="btn">Save</button>
+  </form>
+</div>
+{% endblock %}

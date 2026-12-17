@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<div class="heading-row">
+  <h1>Plant shop</h1>
+  <a class="btn ghost" href="/sell">+ Sell a plant</a>
+</div>
+<form class="search" action="/shop">
+  <input name="q" value="{{ q }}" placeholder="Search plants…" aria-label="Search plants">
+  <button class="btn">Search</button>
+</form>
+{% if listings %}
+<div class="grid plants">{% for p in listings %}{% include "shop/_card.html" %}{% endfor %}</div>
+{% else %}
+<p class="muted">No plants found{% if q %} for “{{ q }}”{% endif %}.</p>
+{% endif %}
+{% endblock %}

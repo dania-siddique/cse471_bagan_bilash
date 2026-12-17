@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Sell plants{% endblock %}
+{% block content %}
+<h1>Seller dashboard</h1>
+<div class="card">
+  <h2>List a new plant</h2>
+  <form method="post" action="/sell" enctype="multipart/form-data" class="form inline-form">
+    <label>Name <input name="name" required maxlength="100"></label>
+    <label>Price (৳) <input type="number" name="price" min="1" step="1" required></label>
+    <label>Stock <input type="number" name="stock" min="1" value="1" required></label>
+    <label>Photo <input type="file" name="image" accept="image/*"></label>
+    <label class="wide">Description <input name="description" maxlength="1000" placeholder="Pot size, age, care notes…"></label>
+    <button class="btn">Add to shop</button>
+  </form>
+</div>
+
+<h2>My listings</h2>
+{% if listings %}
+<table class="table">
+  <thead><tr><th></th><th>Plant</th><th>Price &amp; stock</th><th></th></tr></thead>
+  <tbody>
+  {% for p in listings %}
+    <tr class="{{ 'muted' if p.stock == 0 }}">
+      <td><img class="thumb sm" src="{{ p.image_url }}" alt=""></td>
+      <td><b>{{ p.name }}</b>{% if p.stock == 0 %} <span class="badge">hidden / sold out</span>{% endif %}</td>
+      <td>
+        <form method="post" action="/sell/{{ p.id }}/update" class="inline">
+          ৳<input type="number" name="price" value="{{ p.price | int }}" min="1" class="tiny">
+          <input type="number" name="stock" value="{{ p.stock }}" min="0" class="tiny"> in stock
+          <button class="btn small ghost">Save</button>
+        </form>
+      </td>
+      <td><form method="post" action="/sell/{{ p.id }}/delete"><button class="btn small ghost">Delete</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">You have not listed any plants yet.</p>{% endif %}
+
+<h2>Sales</h2>
+{% if sales %}
+<table class="table">
+  <thead><tr><th>Order</th><th>Plant</th><th>Buyer</th><th>Total</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for o in sales %}
+    <tr><td><a href="/orders/{{ o.id }}">#{{ o.id }}</a></td><td>{{ o.listing.name }} × {{ o.quantity }}</td>
+      <td>{{ o.buyer.username }}</td><td>{{ o.total | taka }}</td><td><span class="badge">{{ o.status }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No sales yet.</p>{% endif %}
+{% endblock %}

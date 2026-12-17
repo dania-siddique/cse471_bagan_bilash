@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero" style="background-image: linear-gradient(rgba(16,48,28,.55), rgba(16,48,28,.55)), url('/static/img/hero.webp')">
+  <h1>Grow, share and shop plants with your neighbours</h1>
+  <p>{{ stats.members }} members · {{ stats.plants }} plants for sale · {{ stats.swaps }} open swaps</p>
+  <form class="search" action="/guide">
+    <input name="plant" placeholder="How do I grow… rose, tomato, money plant?" aria-label="Plant name">
+    <button class="btn">Get guide</button>
+  </form>
+</section>
+
+<h2>Everything in one place</h2>
+<div class="grid features">
+  <a class="card feature" href="/profile/edit"><b>👤 Profiles</b><span>Your photo, bio and plants.</span></a>
+  <a class="card feature" href="/guide"><b>📖 Planting guide</b><span>Soil, sun and water for common plants.</span></a>
+  <a class="card feature" href="/chat"><b>💬 Ask an admin</b><span>Live chat for plant problems.</span></a>
+  <a class="card feature" href="/reminders"><b>💧 Watering reminders</b><span>Never forget a thirsty plant.</span></a>
+  <a class="card feature" href="/shop"><b>🛒 Buy &amp; sell</b><span>A marketplace for local growers.</span></a>
+  <a class="card feature" href="/transactions"><b>💳 Payments</b><span>bKash, Nagad, card or cash.</span></a>
+  <a class="card feature" href="/orders"><b>🚚 Delivery tracking</b><span>Watch your order on a live map.</span></a>
+  <a class="card feature" href="/community"><b>🌱 Community</b><span>Posts and gardening challenges.</span></a>
+  <a class="card feature" href="/swaps"><b>🔁 Plant swap</b><span>Trade cuttings and pots.</span></a>
+  <a class="card feature" href="/donations"><b>🎁 Donate plants</b><span>Give extra plants a new home.</span></a>
+</div>
+
+{% if latest %}
+<h2>New in the shop</h2>
+<div class="grid plants">
+  {% for p in latest %}{% include "shop/_card.html" %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

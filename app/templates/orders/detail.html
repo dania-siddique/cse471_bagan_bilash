@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Order #{{ order.id }} <span class="badge {{ 'green' if order.status == 'Delivered' }}">{{ order.status }}</span></h1>
+  <div class="row">
+    <img class="thumb" src="{{ order.listing.image_url }}" alt="">
+    <div><b>{{ order.listing.name }}</b> × {{ order.quantity }}<br>
+      {{ order.unit_price | taka }} each · total <b>{{ order.total | taka }}</b><br>
+      <span class="muted small">Sold by {{ order.listing.seller.username }}</span></div>
+  </div>
+  <table class="facts">
+    <tr><th>Placed</th><td>{{ order.created_at | when }}</td></tr>
+    <tr><th>Deliver to</th><td>{{ order.address }} · {{ order.phone }}</td></tr>
+    <tr><th>Payment</th><td>{{ order.transaction.method }} · {{ order.transaction.status }}</td></tr>
+    <tr><th>Reference</th><td><code>{{ order.transaction.reference }}</code></td></tr>
+    {% if order.delivered_at %}<tr><th>Delivered</th><td>{{ order.delivered_at | when }}</td></tr>{% endif %}
+  </table>
+  <a class="btn" href="/orders/{{ order.id }}/track">🚚 Track on map</a>
+  <a class="btn ghost" href="/orders">All orders</a>
+</div>
+{% endblock %}

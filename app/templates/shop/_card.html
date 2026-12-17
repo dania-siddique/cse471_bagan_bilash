@@ -1,0 +1,13 @@
+{# One plant card. Expects a PlantListing called `p`. Included by several pages. #}
+<div class="card plant">
+  <img src="{{ p.image_url }}" alt="{{ p.name }}">
+  <h3>{{ p.name }}</h3>
+  <p class="price">{{ p.price | taka }}</p>
+  <p class="muted small">by <a href="/profile/{{ p.seller.username }}">{{ p.seller.username }}</a> · {{ p.stock }} left</p>
+  {% if p.description %}<p class="small">{{ p.description }}</p>{% endif %}
+  {% if not current_user or current_user.id != p.seller_id %}
+    <a class="btn small" href="/shop/{{ p.id }}/buy">Buy</a>
+  {% else %}
+    <span class="badge">Your listing</span>
+  {% endif %}
+</div>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Watering reminders{% endblock %}
+{% block content %}
+<h1>Watering reminders</h1>
+<div class="card">
+  <form method="post" action="/reminders" class="form inline-form">
+    <label>Plant <input name="plant_name" required maxlength="100" placeholder="Balcony tulsi"></label>
+    <label>Every (days) <input type="number" name="every_days" min="1" max="60" value="2" required></label>
+    <label>Last watered <input type="date" name="last_watered" value="{{ today.isoformat() }}"></label>
+    <button class="btn">Add reminder</button>
+  </form>
+</div>
+
+{% if reminders %}
+<table class="table">
+  <thead><tr><th>Plant</th><th>Every</th><th>Last watered</th><th>Next</th><th></th></tr></thead>
+  <tbody>
+  {% for r in reminders %}
+    <tr class="{{ 'overdue' if r.days_left < 0 else ('due' if r.days_left == 0 else '') }}">
+      <td><b>{{ r.plant_name }}</b></td>
+      <td>{{ r.every_days }} day{{ "s" if r.every_days != 1 }}</td>
+      <td>{{ r.last_watered.strftime("%d %b") }}</td>
+      <td>
+        {% if r.days_left < 0 %}<span class="badge red">Overdue {{ -r.days_left }}d</span>
+        {% elif r.days_left == 0 %}<span class="badge amber">Water today</span>
+        {% else %}in {{ r.days_left }} day{{ "s" if r.days_left != 1 }} ({{ r.next_due.strftime("%d %b") }}){% endif %}
+      </td>
+      <td class="actions">
+        <form method="post" action="/reminders/{{ r.id }}/watered"><button class="btn small">💧 Watered</button></form>
+        <form method="post" action="/reminders/{{ r.id }}/delete"><button class="btn small ghost">Delete</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No reminders yet. Add one above, or from any page in the <a href="/guide">planting guide</a>.</p>
+{% endif %}
+{% endblock %}

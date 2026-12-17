@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bagan Bilash{% endblock %} · Bagan Bilash</title>
+  <link rel="icon" href="/static/img/plant.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">🌿 Bagan Bilash</a>
+  <nav class="nav">
+    <a href="/shop">Shop</a>
+    <a href="/guide">Guide</a>
+    <a href="/community">Community</a>
+    <a href="/challenges">Challenges</a>
+    <a href="/swaps">Swap</a>
+    <a href="/donations">Donate</a>
+    {% if current_user %}
+      <details class="menu">
+        <summary><img class="avatar sm" src="{{ current_user.avatar_url }}" alt=""> {{ current_user.username }}</summary>
+        <div class="menu-list">
+          <a href="/profile/{{ current_user.username }}">My profile</a>
+          <a href="/reminders">Watering reminders</a>
+          <a href="/sell">Sell plants</a>
+          <a href="/orders">My orders</a>
+          <a href="/transactions">Transactions</a>
+          <a href="/chat">{{ "Chat inbox" if current_user.is_admin else "Chat with admin" }}</a>
+          {% if current_user.is_admin %}<a href="/admin">Admin dashboard</a>{% endif %}
+          <form method="post" action="/logout"><button class="linklike">Log out</button></form>
+        </div>
+      </details>
+    {% else %}
+      <a href="/login">Log in</a>
+      <a class="btn small" href="/register">Join</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main class="container">
+  {% for category, message in pop_flashes(request) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">Bagan Bilash · CSE471 group project · Dania, Mahidur, Akash &amp; Mrittika</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

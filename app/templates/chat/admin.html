@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Chat inbox{% endblock %}
+{% block content %}
+<h1>Chat inbox</h1>
+<div class="inbox">
+  <aside class="card conversations">
+    {% for person, last in conversations %}
+      <a class="convo {{ 'active' if selected and selected.id == person.id }}" href="/admin/chat?user={{ person.id }}">
+        <img class="avatar sm" src="{{ person.avatar_url }}" alt=""> {{ person.username }}
+        <span class="muted small">{{ last.strftime("%d %b %I:%M %p") }}</span>
+      </a>
+    {% else %}
+      <p class="muted">No conversations yet.</p>
+    {% endfor %}
+  </aside>
+  <section class="card chat">
+    {% if selected %}
+      <h2>{{ selected.display_name }}</h2>
+      <div id="chat-box" class="chat-box" data-me="admin" data-conversation="{{ selected.id }}">
+        {% for m in messages %}
+          <div class="msg {{ 'mine' if m.from_admin else 'theirs' }}">
+            <b>{{ "Admin" if m.from_admin else selected.username }}</b> <span class="time">{{ m.created_at.strftime("%I:%M %p") }}</span>
+            <div>{{ m.content }}</div>
+          </div>
+        {% endfor %}
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" placeholder="Reply to {{ selected.username }}…" autocomplete="off" maxlength="1000" required>
+        <button class="btn">Reply</button>
+      </form>
+      <p id="chat-status" class="muted small"></p>
+    {% else %}
+      <p class="muted">Pick a conversation on the left. New messages appear here live.</p>
+      <div id="chat-box" data-me="admin"></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/chat.js"></script>{% endblock %}

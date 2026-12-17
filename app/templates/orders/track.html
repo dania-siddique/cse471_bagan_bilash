@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Track order #{{ order.id }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+{% block content %}
+<div class="heading-row">
+  <h1>Tracking order #{{ order.id }}</h1>
+  <a class="btn ghost" href="/orders/{{ order.id }}">Order details</a>
+</div>
+<div class="card">
+  <p><b id="track-status">{{ order.status }}</b> · <span id="track-progress">0</span>% of the way</p>
+  <div class="progress"><div id="track-bar"></div></div>
+  <div id="map" class="map" data-order="{{ order.id }}" data-hub-lat="{{ hub[0] }}" data-hub-lng="{{ hub[1] }}"></div>
+  <p class="muted small">🌿 = Bagan Bilash hub · 🏠 = your address · 🛵 = courier. Updates every 3 seconds.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/js/track.js"></script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<h1>Members</h1>
+<div class="grid members">
+  {% for u in users %}
+  <a class="card member" href="/profile/{{ u.username }}">
+    <img class="avatar lg" src="{{ u.avatar_url }}" alt="">
+    <b>{{ u.display_name }}</b>
+    <span class="muted">@{{ u.username }}{% if u.is_admin %} · admin{% endif %}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

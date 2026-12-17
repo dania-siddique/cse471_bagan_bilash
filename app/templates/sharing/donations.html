@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Donate plants{% endblock %}
+{% block content %}
+<h1>Plant donations</h1>
+<p class="muted">Extra seedlings, cuttings or pots? Give them away to someone nearby.</p>
+{% if current_user %}
+<div class="card">
+  <form method="post" action="/donations" class="form inline-form">
+    <label>Plant <input name="plant_type" required maxlength="100" placeholder="Aloe vera pups"></label>
+    <label>Quantity <input type="number" name="quantity" min="1" max="100" value="1" required></label>
+    <label>Pickup area <input name="location" required maxlength="150" placeholder="Mohakhali, Dhaka"></label>
+    <label class="wide">Note <input name="note" maxlength="500" placeholder="Pick up any evening after 6pm"></label>
+    <button class="btn">Donate</button>
+  </form>
+</div>
+{% else %}
+<p><a href="/login?next=/donations">Log in</a> to donate or claim plants.</p>
+{% endif %}
+
+<div class="grid plants">
+{% for d in donations %}
+  <div class="card {{ 'muted' if d.claimed_by_id }}">
+    <h3>{{ d.plant_type }} × {{ d.quantity }}</h3>
+    <p class="small">📍 {{ d.location }}</p>
+    {% if d.note %}<p class="small">{{ d.note }}</p>{% endif %}
+    <p class="muted small">from <a href="/profile/{{ d.donor.username }}">{{ d.donor.username }}</a> · {{ d.created_at | when }}</p>
+    {% if d.claimed_by_id %}
+      <span class="badge">Claimed by {{ d.claimed_by.username }}</span>
+    {% elif current_user and current_user.id != d.donor_id %}
+      <form method="post" action="/donations/{{ d.id }}/claim"><button class="btn small">Claim</button></form>
+    {% elif current_user %}
+      <span class="badge green">Your donation</span>
+    {% endif %}
+  </div>
+{% else %}
+  <p class="muted">No donations yet.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Planting guide{% endblock %}
+{% block content %}
+<h1>Planting guide</h1>
+<form class="search" action="/guide">
+  <input name="plant" value="{{ query }}" placeholder="e.g. rose, golap, tomato, money plant" aria-label="Plant name" list="plant-names">
+  <datalist id="plant-names">{% for n in all_plants %}<option value="{{ n }}">{% endfor %}</datalist>
+  <button class="btn">Search</button>
+</form>
+
+{% if plant %}
+<div class="card guide">
+  <h2>{{ plant.name }} <span class="badge">{{ plant.kind }}</span></h2>
+  <table class="facts">
+    <tr><th>🗓 When to plant</th><td>{{ plant.season }}</td></tr>
+    <tr><th>☀️ Sunlight</th><td>{{ plant.sunlight }}</td></tr>
+    <tr><th>💧 Water</th><td>{{ plant.water }}</td></tr>
+    <tr><th>🪴 Soil</th><td>{{ plant.soil }}</td></tr>
+    <tr><th>📏 Spacing</th><td>{{ plant.spacing }}</td></tr>
+  </table>
+  <h3>Tips</h3>
+  <ul>{% for tip in plant.tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+  {% if current_user %}
+  <form method="post" action="/reminders" class="inline">
+    <input type="hidden" name="plant_name" value="{{ plant.name }}">
+    <label>Remind me to water every <input type="number" name="every_days" value="3" min="1" max="60" class="tiny"> days</label>
+    <button class="btn small">Add reminder</button>
+  </form>
+  {% endif %}
+</div>
+{% elif query %}
+<div class="card">
+  <p>We don't have a guide for “{{ query }}” yet.</p>
+  {% if suggestions %}<p>Did you mean: {% for s in suggestions %}<a href="/guide?plant={{ s | urlencode }}">{{ s }}</a>{{ ", " if not loop.last }}{% endfor %}?</p>{% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>General tips</h3>
+  <ul>{% for tip in general_tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+  <p class="muted">Guides available: {% for n in all_plants %}<a href="/guide?plant={{ n | urlencode }}">{{ n }}</a>{{ ", " if not loop.last }}{% endfor %}</p>
+</div>
+{% endblock %}

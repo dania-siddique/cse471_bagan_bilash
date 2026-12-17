@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Community{% endblock %}
+{% block content %}
+<div class="heading-row">
+  <h1>Community</h1>
+  <a class="btn ghost" href="/challenges">🏆 Challenges</a>
+</div>
+{% if current_user %}
+<div class="card">
+  <form method="post" action="/community/posts" class="form">
+    <label>Title <input name="title" required maxlength="150" placeholder="My first tomato harvest!"></label>
+    <label>Post <textarea name="body" rows="3" required maxlength="5000" placeholder="Share a tip, a question or a photo story…"></textarea></label>
+    <button class="btn">Post</button>
+  </form>
+</div>
+{% else %}
+<p class="muted"><a href="/login?next=/community">Log in</a> to write a post.</p>
+{% endif %}
+
+{% for post in posts %}
+<article class="card post">
+  <header class="row">
+    <img class="avatar sm" src="{{ post.author.avatar_url }}" alt="">
+    <a href="/profile/{{ post.author.username }}"><b>{{ post.author.username }}</b></a>
+    <span class="muted small">{{ post.created_at | when }}</span>
+    {% if current_user and (current_user.id == post.author_id or current_user.is_admin) %}
+      <form method="post" action="/community/posts/{{ post.id }}/delete" class="push-right"><button class="btn small ghost">Delete</button></form>
+    {% endif %}
+  </header>
+  <h3>{{ post.title }}</h3>
+  <p class="pre">{{ post.body }}</p>
+</article>
+{% else %}
+<p class="muted">No posts yet. Be the first!</p>
+{% endfor %}
+{% endblock %}
