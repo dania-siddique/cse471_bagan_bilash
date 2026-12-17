@@ -28,7 +28,7 @@
           <a href="/orders">My orders</a>
           <a href="/transactions">Transactions</a>
           <a href="/chat">{{ "Chat inbox" if current_user.is_admin else "Chat with admin" }}</a>
-          {% if current_user.is_admin %}<a href="/admin">Admin dashboard</a>{% endif %}
+          {% if current_user.is_admin %}<a href="/admin">Admin dashboard</a><a href="/guide/manage">Manage guides</a>{% endif %}
           <form method="post" action="/logout"><button class="linklike">Log out</button></form>
         </div>
       </details>

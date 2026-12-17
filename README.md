@@ -22,7 +22,7 @@ extras, and buy plants from local growers with live delivery tracking.
 | Module | Features |
 |---|---|
 | **1. Accounts & Community** | Register / log in, profiles with photos, member directory · real-time chat with admins (WebSockets) · community posts and gardening challenges |
-| **2. Plant Care & Sharing** | Planting guide for 12 plants (searchable in English or Bangla, with suggestions) · watering reminders with overdue alerts · plant donations · plant swaps |
+| **2. Plant Care & Sharing** | Planting guide stored in the database and managed by admins (search in English or Bangla, suggestions, Wikipedia lookup for plants not in the guide, links to the shop) · watering reminders with overdue alerts · plant donations · plant swaps |
 | **3. Marketplace** | Sell plants · browse, search and buy · bKash / Nagad / Card / Cash on Delivery (simulated) · transaction history · live courier map (Leaflet) · admin dashboard |
 
 ## Run it
@@ -43,9 +43,11 @@ Demo logins created by `seed.py`:
 |---|---|---|
 | `dania` | `password123` | Reminders, chat, buying a plant and tracking it |
 | `mahidur` | `password123` | Seller dashboard and sales |
-| `admin` | `admin123` | Admin dashboard, chat inbox, creating challenges |
+| `admin` | `admin123` | Admin dashboard, chat inbox, creating challenges, managing planting guides (search "bougainvillea", then "Create a guide") |
 
 The API documentation is generated automatically at <http://127.0.0.1:8000/docs>.
+
+Set `GUIDE_WEB_LOOKUP=0` to turn off the Wikipedia lookup (for example when offline).
 
 ## Tests
 
@@ -53,8 +55,8 @@ The API documentation is generated automatically at <http://127.0.0.1:8000/docs>
 python -m pytest -v
 ```
 
-29 tests cover every feature, including security checks (password hashing, escaping, upload safety,
-permissions). They use a temporary database, so your data is never touched.
+37 tests cover every feature, including security checks (password hashing, escaping, upload safety,
+permissions). They use a temporary database and fake the Wikipedia answers, so they never touch your data and run offline.
 
 ![Tests passing](docs/screenshots/25_tests_verbose.png)
 
@@ -67,9 +69,9 @@ app/
   database.py        SQLAlchemy engine/session; get_db() dependency
   security.py        password hashing; login_required / admin_required
   templating.py      Jinja2 setup, render(), flash messages
-  models/            M: database tables (user, care, community, sharing, marketplace)
+  models/            M: database tables (user, guide, care, community, sharing, marketplace)
   controllers/       C: one router per feature area
-  services/          shared logic: plant guide data, uploads, courier simulation, chat sockets
+  services/          shared logic: plant guide search, Wikipedia lookup, uploads, courier simulation, chat sockets
   templates/         V: Jinja2 HTML pages
   static/            CSS, JavaScript (chat, tracking map), images, uploads
 tests/               pytest tests, one file per module

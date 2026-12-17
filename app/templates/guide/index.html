@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Planting guide{% endblock %}
+{% block content %}
+<div class="heading-row">
+  <h1>Planting guide</h1>
+  {% if current_user and current_user.is_admin %}<a class="btn ghost" href="/guide/manage">Manage guides</a>{% endif %}
+</div>
+<form class="search" action="/guide">
+  <input name="plant" value="{{ query }}" placeholder="e.g. rose, golap, tomato, bougainvillea" aria-label="Plant name" list="plant-names">
+  <datalist id="plant-names">{% for n in all_plants %}<option value="{{ n }}">{% endfor %}</datalist>
+  <button class="btn">Search</button>
+</form>
+
+{% if plant %}
+<div class="card guide">
+  <div class="heading-row">
+    <h2>{{ plant.name }} {% if plant.kind %}<span class="badge">{{ plant.kind }}</span>{% endif %}</h2>
+    {% if current_user and current_user.is_admin %}<a class="btn small ghost" href="/guide/{{ plant.id }}/edit">Edit guide</a>{% endif %}
+  </div>
+  {% if plant.alias_list %}<p class="muted small">Also called: {{ plant.alias_list | join(", ") }}</p>{% endif %}
+  <table class="facts">
+    {% if plant.season %}<tr><th>🗓 When to plant</th><td>{{ plant.season }}</td></tr>{% endif %}
+    <tr><th>☀️ Sunlight</th><td>{{ plant.sunlight }}</td></tr>
+    <tr><th>💧 Water</th><td>{{ plant.water }}</td></tr>
+    {% if plant.soil %}<tr><th>🌱 Soil</th><td>{{ plant.soil }}</td></tr>{% endif %}
+    {% if plant.spacing %}<tr><th>📏 Spacing</th><td>{{ plant.spacing }}</td></tr>{% endif %}
+  </table>
+  {% if plant.tip_list %}
+  <h3>Tips</h3>
+  <ul>{% for tip in plant.tip_list %}<li>{{ tip }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if plant.source_url %}<p class="muted small">Source: <a href="{{ plant.source_url }}" target="_blank" rel="noopener">{{ plant.source_url }}</a></p>{% endif %}
+  {% if current_user %}
+  <form method="post" action="/reminders" class="inline">
+    <input type="hidden" name="plant_name" value="{{ plant.name }}">
+    <label>Remind me to water every <input type="number" name="every_days" value="3" min="1" max="60" class="tiny"> days</label>
+    <button class="btn small">Add reminder</button>
+  </form>
+  {% endif %}
+</div>
+
+<h2>Buy {{ plant.name }} in the shop</h2>
+{% if listings %}
+<div class="grid plants">{% for p in listings %}{% include "shop/_card.html" %}{% endfor %}</div>
+{% else %}
+<p class="muted">Nobody is selling {{ plant.name }} right now. <a href="/sell">Sell yours</a> or <a href="/swaps">look for a swap</a>.</p>
+{% endif %}
+
+{% elif query %}
+<div class="card">
+  <p>We don't have a guide for “{{ query }}” yet.</p>
+  {% if suggestions %}<p>Did you mean: {% for s in suggestions %}<a href="/guide?plant={{ s | urlencode }}">{{ s }}</a>{{ ", " if not loop.last }}{% endfor %}?</p>{% endif %}
+</div>
+
+{% if web %}
+<div class="card wiki">
+  {% if web.image %}<img src="{{ web.image }}" alt="{{ web.title }}">{% endif %}
+  <div>
+    <p class="muted small">🌐 From Wikipedia, the free encyclopedia</p>
+    <h2>{{ web.title }} {% if web.description %}<span class="badge">{{ web.description }}</span>{% endif %}</h2>
+    <p>{{ web.extract }}</p>
+    <a href="{{ web.url }}" target="_blank" rel="noopener">Read the full article on Wikipedia ↗</a>
+    {% if current_user and current_user.is_admin %}
+      <p><a class="btn small" href="/guide/new?name={{ web.title | urlencode }}&kind={{ web.description | urlencode }}&source={{ web.url | urlencode }}">+ Create a guide for {{ web.title }}</a></p>
+    {% else %}
+      <p class="muted small">This is general information, not a care guide. An admin can turn it into a full Bagan Bilash guide.</p>
+    {% endif %}
+  </div>
+</div>
+{% elif web_error %}
+<p class="flash info">{{ web_error }}</p>
+{% elif not suggestions %}
+<p class="muted">We couldn't find a plant called “{{ query }}” online either. Check the spelling?</p>
+{% endif %}
+{% endif %}
+
+<div class="card">
+  <h3>General tips</h3>
+  <ul>{% for tip in general_tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+  <p class="muted">Guides available: {% for n in all_plants %}<a href="/guide?plant={{ n | urlencode }}">{{ n }}</a>{{ ", " if not loop.last }}{% endfor %}</p>
+</div>
+{% endblock %}

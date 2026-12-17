@@ -31,7 +31,10 @@ def get_db():
 
 
 def init_db() -> None:
-    """Create any missing tables."""
+    """Create any missing tables, then add the starter planting guides if there are none."""
     from app import models  # noqa: F401  (importing registers the tables)
+    from app.services.plant_guide import ensure_default_guides  # imported here to avoid a circular import
 
     Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        ensure_default_guides(db)

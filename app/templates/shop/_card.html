@@ -5,9 +5,12 @@
   <p class="price">{{ p.price | taka }}</p>
   <p class="muted small">by <a href="/profile/{{ p.seller.username }}">{{ p.seller.username }}</a> · {{ p.stock }} left</p>
   {% if p.description %}<p class="small">{{ p.description }}</p>{% endif %}
-  {% if not current_user or current_user.id != p.seller_id %}
-    <a class="btn small" href="/shop/{{ p.id }}/buy">Buy</a>
-  {% else %}
-    <span class="badge">Your listing</span>
-  {% endif %}
+  <div class="links">
+    {% if not current_user or current_user.id != p.seller_id %}
+      <a class="btn small" href="/shop/{{ p.id }}/buy">Buy</a>
+    {% else %}
+      <span class="badge">Your listing</span>
+    {% endif %}
+    <a class="small" href="/guide?plant={{ p.name | urlencode }}">How to grow</a>
+  </div>
 </div>

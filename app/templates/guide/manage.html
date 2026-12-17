@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Manage guides{% endblock %}
+{% block content %}
+<div class="heading-row">
+  <h1>Manage planting guides</h1>
+  <a class="btn" href="/guide/new">+ Add guide</a>
+</div>
+<p class="muted">{{ guides | length }} guides. Members search these by name or alias at <a href="/guide">/guide</a>.
+  Tip: search a plant we don't have and use “Create a guide” under the Wikipedia result.</p>
+<table class="table">
+  <thead><tr><th>Plant</th><th>Also called</th><th>Type</th><th>Last updated</th><th></th></tr></thead>
+  <tbody>
+  {% for g in guides %}
+    <tr>
+      <td><a href="/guide?plant={{ g.name | urlencode }}"><b>{{ g.name }}</b></a></td>
+      <td class="small">{{ g.alias_list | join(", ") }}</td>
+      <td class="small">{{ g.kind }}</td>
+      <td class="small muted">{{ g.updated_at | when }}</td>
+      <td class="actions">
+        <a class="btn small ghost" href="/guide/{{ g.id }}/edit">Edit</a>
+        <form method="post" action="/guide/{{ g.id }}/delete" onsubmit="return confirm('Delete this guide?')">
+          <button class="btn small ghost">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No guides yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

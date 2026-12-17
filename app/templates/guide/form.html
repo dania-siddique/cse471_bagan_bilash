@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if editing else "Add" }} guide{% endblock %}
+{% block content %}
+<div class="card narrow wide-narrow">
+  <h1>{{ "Edit guide: " ~ guide.name if editing else "Add a planting guide" }}</h1>
+  {% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+  {% if guide.source_url and not editing %}
+    <p class="flash info">Based on <a href="{{ guide.source_url }}" target="_blank" rel="noopener">this Wikipedia article</a>.
+      Fill in the care details below in your own words.</p>
+  {% endif %}
+  <form method="post" action="{{ '/guide/' ~ guide.id ~ '/edit' if editing else '/guide/new' }}" class="form">
+    <div class="two-col">
+      <label>Plant name * <input name="name" value="{{ guide.name or '' }}" required minlength="2" maxlength="100"></label>
+      <label>Type <input name="kind" value="{{ guide.kind or '' }}" maxlength="100" placeholder="Flowering shrub, Herb, Vegetable…"></label>
+    </div>
+    <label>Other names (comma-separated) <input name="aliases" value="{{ guide.aliases or '' }}" maxlength="255" placeholder="Bangla or local names, e.g. golap, gulab"></label>
+    <div class="two-col">
+      <label>☀️ Sunlight * <input name="sunlight" value="{{ guide.sunlight or '' }}" required maxlength="255" placeholder="Full sun, 6+ hours"></label>
+      <label>💧 Water * <input name="water" value="{{ guide.water or '' }}" required maxlength="255" placeholder="When the top 2 cm of soil is dry"></label>
+      <label>🗓 When to plant <input name="season" value="{{ guide.season or '' }}" maxlength="255" placeholder="Oct to Feb"></label>
+      <label>🌱 Soil <input name="soil" value="{{ guide.soil or '' }}" maxlength="255" placeholder="Well-drained loam"></label>
+      <label>📏 Spacing <input name="spacing" value="{{ guide.spacing or '' }}" maxlength="255" placeholder="45 cm apart / one per pot"></label>
+      <label>Source link <input name="source_url" value="{{ guide.source_url or '' }}" maxlength="255" placeholder="https://…"></label>
+    </div>
+    <label>Tips (one per line) <textarea name="tips" rows="4">{{ guide.tips or '' }}</textarea></label>
+    <div class="row">
+      <button class="btn">{{ "Save changes" if editing else "Add guide" }}</button>
+      <a class="btn ghost" href="/guide/manage">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

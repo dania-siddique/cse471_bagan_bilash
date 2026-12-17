@@ -6,8 +6,8 @@
 | **Project** | Bagan Bilash: a gardening community and plant marketplace |
 | **Team** | Dania Siddique (lead, integration) · Mahidur Rahman · Iftekher Akash · Mrittika Devi Mati |
 | **Repository** | github.com/dania-siddique/cse471_bagan_bilash |
-| **Document version** | 2.0 (rebuild), 18 December 2026 |
-| **Status** | Version 2.0 delivered: all 12 features working, 29 automated tests passing |
+| **Document version** | 2.1, 18 December 2026 (2.0 = rebuild; 2.1 = planting guide moved to the database) |
+| **Status** | Version 2.1 delivered: all 12 features working, 37 automated tests passing |
 
 ---
 
@@ -47,7 +47,7 @@ Urban gardeners in Dhaka grow plants on balconies and rooftops but have no singl
 
 **In scope**
 - Registration, login, profiles with photos, member directory
-- Planting guide for 12 common plants (English and Bangla names)
+- Planting guide stored in the database (12 starter plants, English and Bangla names), managed by admins, with a Wikipedia lookup for plants we don't have yet
 - Personal watering reminders with due and overdue status
 - Real-time chat between members and admins
 - Community posts and admin-run gardening challenges
@@ -61,6 +61,7 @@ Urban gardeners in Dhaka grow plants on balconies and rooftops but have no singl
 - Real payment gateway integration (real money)
 - Real courier GPS (positions are simulated)
 - Email or SMS notifications
+- Copying care instructions automatically from websites (the Wikipedia summary is shown, but an admin writes the care details)
 - Mobile app; production hosting
 
 ## 5. Stakeholders and team roles
@@ -123,6 +124,10 @@ Priority uses MoSCoW: **M**ust, **S**hould, **C**ould.
 | FR-3.2 | Admins create challenges; members join and leave (at most once each) | F3 | M |
 | FR-4.1 | Anyone can search the guide by English or Bangla name and see season, sun, water, soil, spacing and tips | F4 | M |
 | FR-4.2 | Misspelled searches get "did you mean" suggestions | F4 | S |
+| FR-4.3 | Guides are stored in the database; admins can add, edit and delete them without changing code | F4 | M |
+| FR-4.4 | Names and alternative names must be unique, so every search has one answer | F4 | M |
+| FR-4.5 | If we have no guide, show a summary and photo from Wikipedia (plant articles only) with a link to the article; admins can turn it into a guide in one click | F4 | S |
+| FR-4.6 | A guide page shows the matching plants for sale in the shop, and every shop card links to its guide | F4 | S |
 | FR-5.1 | A member can add a reminder (plant, every N days, last watered) | F5 | M |
 | FR-5.2 | Reminders show the next due date and are marked "Water today" or "Overdue" | F5 | M |
 | FR-5.3 | "Watered" resets the schedule; reminders are private to their owner | F5 | M |
@@ -157,6 +162,7 @@ Priority uses MoSCoW: **M**ust, **S**hould, **C**ould.
 | NFR-7 | Usability | One shared layout and navigation; flash messages after every action; works on phone widths |
 | NFR-8 | Testability | Automated tests for every feature; tests use a throw-away database |
 | NFR-9 | Portability | Runs on Windows, macOS and Linux with Python 3.11 or newer; settings come from environment variables |
+| NFR-10 | Reliability | Wikipedia lookups make one request per search, are cached, time out after 6 seconds and show a friendly message when Wikipedia is busy or the computer is offline; they can be turned off with `GUIDE_WEB_LOOKUP=0` |
 
 ## 7. System design
 
@@ -172,8 +178,8 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
               uses        │            │ renders
                           ▼            ▼
        Services (app/services)    Views: Jinja2 templates (app/templates)   ← V
-       plant_guide, uploads,
-       tracking, chat_manager
+       plant_guide, wiki, uploads,
+       tracking, chat_manager ──► Wikipedia API (plants not in our guide)
                           │
                           ▼
               Models (app/models/*.py, SQLAlchemy)   ← M
@@ -203,6 +209,7 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 | `posts` | title, body | → users (author) | F3 |
 | `challenges` | title, description | → users (creator) | F3 |
 | `challenge_participants` | unique (challenge_id, user_id) | → challenges, users | F3 |
+| `plant_guides` | name (unique), aliases, kind, season, sunlight, water, soil, spacing, tips, source_url | → users (last editor) | F4 |
 | `reminders` | plant_name, every_days, last_watered | → users | F5 |
 | `donations` | plant_type, quantity, location, claimed_by_id | → users (donor, claimer) | F6 |
 | `swap_requests` | plant_name, wants, picture, is_open | → users (owner) | F7 |
@@ -218,7 +225,7 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 | Accounts | `/register`, `/login`, `/logout`, `/profile/edit`, `/profile/{username}`, `/members` |
 | Chat | `/chat`, `/admin/chat`, WebSocket `/ws/chat` |
 | Community | `/community`, `/community/posts`, `/challenges`, `/challenges/{id}/join` and `/leave` |
-| Plant care | `/guide?plant=`, `/reminders`, `/reminders/{id}/watered` |
+| Plant care | `/guide?plant=`, `/guide/manage`, `/guide/new`, `/guide/{id}/edit`, `/guide/{id}/delete`, `/reminders`, `/reminders/{id}/watered` |
 | Sharing | `/donations`, `/donations/{id}/claim`, `/swaps`, `/swaps/{id}/interest`, `/swaps/{id}/close` |
 | Marketplace | `/shop?q=`, `/shop/{id}/buy`, `/sell`, `/sell/{id}/update`, `/sell/{id}/delete` |
 | Orders | `/orders`, `/orders/{id}`, `/orders/{id}/track`, `/api/orders/{id}/location`, `/transactions` |
@@ -233,7 +240,7 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 3. **Module 1: Accounts & Community**
    3.1 F1 Accounts and profiles · 3.2 F2 WebSocket chat and admin inbox · 3.3 F3 Posts and challenges
 4. **Module 2: Plant Care & Sharing**
-   4.1 F4 Guide data and search · 4.2 F5 Reminders · 4.3 F6 Donations · 4.4 F7 Swaps and safe uploads
+   4.1 F4 Guide table, admin management, search, Wikipedia lookup, shop links · 4.2 F5 Reminders · 4.3 F6 Donations · 4.4 F7 Swaps and safe uploads
 5. **Module 3: Marketplace**
    5.1 F8 Listings · 5.2 F9 Checkout · 5.3 F10 Transactions · 5.4 F11 Tracking simulation and map · 5.5 F12 Admin dashboard
 6. **Quality**
@@ -265,6 +272,7 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 | M6 | Module 3 | Shop, checkout, payments, tracking, admin | Done |
 | M7 | Tests and screenshots | 29 tests passing; 24 page screenshots | Done |
 | M8 | Publish | `cse471_bagan_bilash` on GitHub; old repository archived | Done |
+| M9 | Version 2.1: guide in the database | Admin guide management, Wikipedia lookup, guide and shop linked; 37 tests | Done |
 
 ## 10. Risk register
 
@@ -274,18 +282,19 @@ Browser ──HTTP / WebSocket──►  FastAPI app (app/main.py)
 | R2 | Losing teammates' credit during the merge | Medium | High | Subtree merge keeps their commits; ownership listed in the code and in this plan |
 | R3 | Secrets (API keys) committed to git | Medium | High | `.gitignore` excludes `.env` and databases; the history was scanned before publishing; the HuggingFace key dependency was removed |
 | R4 | Security holes (plain-text passwords, XSS, unsafe uploads) | High (they existed) | High | Hashing, template auto-escaping, upload checks, permission checks, all covered by tests |
-| R5 | External services fail during the demo | Medium | Medium | Guide works offline; payments and courier are simulated; only the map tiles need internet |
+| R5 | External services fail during the demo | Medium | Medium | Our own guides work offline; the Wikipedia lookup fails politely; payments and courier are simulated; only map tiles and Wikipedia need internet |
+| R8 | Wikipedia blocks us for too many requests (HTTP 429) | Low | Low | One request per search, results cached, polite User-Agent, friendly message instead of an error |
 | R6 | Library upgrades break the app | Medium | Medium | Exact versions pinned in `requirements.txt` |
 | R7 | Not enough time before the viva | Medium | Medium | Features prioritised with MoSCoW; demo data script ready |
 
 ## 11. Testing plan
 
-- **Automated:** `pytest` runs 29 tests on a temporary database. Each test file covers one module:
+- **Automated:** `pytest` runs 37 tests on a temporary database. Wikipedia is never called by the tests; its answers are faked, so the tests run offline. Each test file covers one module:
 
 | File | What it checks |
 |---|---|
 | `tests/test_module1_accounts.py` | FR-1.x, FR-2.x, FR-3.x: registration rules, password hashing, safe login redirect, profile and photo upload, chat in both directions over WebSockets, login required for chat, escaping in posts, post-delete permissions, joining a challenge once |
-| `tests/test_module2_plant_care.py` | FR-4.x to FR-7.x: guide search with Bangla names and suggestions, reminder dates and privacy, donation claiming, swap interest and closing, upload path attack blocked |
+| `tests/test_module2_plant_care.py` | FR-4.x to FR-7.x: starter guides in the database, guide search with Bangla names and suggestions, whole-word matching, admin add/edit/delete, duplicate names rejected, admin-only management, guide-to-shop links, Wikipedia result filtering, caching and error messages, reminder dates and privacy, donation claiming, swap interest and closing, upload path attack blocked |
 | `tests/test_module3_marketplace.py` | FR-8.x to FR-12.x: search, owner-only editing, order + transaction + stock, overbuying and buying your own plant blocked, delete-with-orders hides the listing, tracking progress and paying cash on delivery, order privacy, admin access and role toggling, every public page loads |
 
 - **Manual:** a full walk-through with demo data, using three accounts (member, seller, admin), recorded as
@@ -304,7 +313,7 @@ A feature is done when: (1) its requirements in section 6.2 work in the browser;
 |---|---|---|
 | Whole project | 4 separate apps, 5 SQLite files, 3 different `users` tables; home page linked to GitHub branches | One app, one database, one `User` model, every feature routed in `app/main.py` |
 | Profiles (Dania) | Plain-text passwords; photos stored as bytes in the database; default photo file missing | PBKDF2 hashing; photos saved as files with random names; SVG default avatar |
-| Planting guide (Dania) | `@app.get` used before `app` was created (crash on start); integrated copy had `{ ... }` placeholders; used a summarisation model to "answer" questions, which needed a secret key | Structured data for 12 plants with Bangla names, fuzzy suggestions, no external API |
+| Planting guide (Dania) | `@app.get` used before `app` was created (crash on start); integrated copy had `{ ... }` placeholders; used a summarisation model to "answer" questions, which needed a secret key; adding a plant meant editing code | Database table managed by admins (12 starter plants), Bangla names, suggestions, free Wikipedia lookup instead of the summarisation model |
 | Chat (Dania) | Random user ids made in the browser; anyone could open `/admin`; messages inserted with `innerHTML` (XSS); `ws://` hard-coded | Identity from the login cookie; admin-only inbox; `textContent`; `ws`/`wss` chosen automatically |
 | Reminders (Dania) | One `reminders.json` shared by every visitor; no due dates | Per-user database table; next-due, overdue and "watered" |
 | Marketplace (Mahidur) | "Update profile" always edited the first user in the database; plain-text passwords; buying not possible | Shared profile editing; seller dashboard; real checkout |
@@ -322,12 +331,14 @@ A feature is done when: (1) its requirements in section 6.2 work in the browser;
 | Automated tests | `tests/` |
 | README (setup and usage) | `README.md` |
 | Project plan (this document) | `docs/PROJECT_PLAN.md` and `docs/PROJECT_PLAN.docx` |
-| Screenshots of the app and tests | `docs/screenshots/` |
+| Screenshots of the app and tests | `docs/screenshots/` (30 images) |
 | Original code of every member | git tag `v0-original-merged` (folder `legacy/`) |
 
 ## 15. Future work
 
 - Real bKash/Nagad sandbox payments; email receipts
+- Members suggest guide edits; admins approve them
+- Sellers pick a guide when listing a plant, so every listing links to exact care instructions
 - Push or email reminders when watering is due
 - Ratings and reviews for sellers
 - Real courier location from a delivery app

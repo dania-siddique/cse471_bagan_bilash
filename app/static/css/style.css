@@ -145,3 +145,15 @@ fieldset { border: 1px solid var(--line); border-radius: 10px; display: grid; ga
 .map-pin { font-size: 24px; }
 .progress { height: 10px; background: var(--green-soft); border-radius: 99px; overflow: hidden; }
 #track-bar { height: 100%; width: 0; background: var(--green); transition: width .6s; }
+
+/* Planting guide (v2.1) */
+.wide-narrow { max-width: 760px; }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.wiki { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+.wiki img { width: 100%; border-radius: 10px; object-fit: cover; max-height: 260px; }
+.wiki h2 { margin: 4px 0 8px; }
+@media (max-width: 700px) { .wiki { grid-template-columns: 1fr; } }
+.plant .links { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+.plant .links .btn, .plant .links .badge { margin-top: 0; }
+.card .heading-row h2 { margin: 0; }
+.grid.plants { margin-bottom: 20px; }

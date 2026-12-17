@@ -12,6 +12,7 @@ _tmp = Path(tempfile.mkdtemp(prefix="bagan_test_"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(_tmp / 'test.db').as_posix()}"
 os.environ["UPLOAD_DIR"] = str(_tmp / "uploads")
 os.environ["DELIVERY_MINUTES"] = "3"
+os.environ["GUIDE_WEB_LOOKUP"] = "0"   # never call Wikipedia from tests; tests fake it
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -20,6 +21,8 @@ from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
 from app.security import hash_password  # noqa: E402
+from app.services import wiki  # noqa: E402
+from app.services.plant_guide import ensure_default_guides  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -27,6 +30,9 @@ def fresh_db():
     """Every test starts with empty tables."""
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+    with SessionLocal() as s:
+        ensure_default_guides(s)   # the 12 starter guides, like a real first start
+    wiki._cache.clear()
     yield
 
 

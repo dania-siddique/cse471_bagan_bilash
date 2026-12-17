@@ -26,4 +26,8 @@ ALLOWED_IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 # How long the simulated courier takes to deliver an order (minutes).
 DELIVERY_MINUTES = float(os.getenv("DELIVERY_MINUTES", "3"))
 
-PAYMENT_METHODS = ["bKash", "Nagad", "Card", "Cash on Delivery"]
+# Look up plants that are not in our guide on Wikipedia (set to 0 to turn off,
+# e.g. when offline). The tests turn it off and fake the answers instead.
+GUIDE_WEB_LOOKUP = os.getenv("GUIDE_WEB_LOOKUP", "1") == "1"
+
+PAYMENT_METHODS =["bKash", "Nagad", "Card", "Cash on Delivery"]

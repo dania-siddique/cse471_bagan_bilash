@@ -1,14 +1,23 @@
-"""Planting guide data and search (Dania).
+"""Planting guide: starter data and search (Dania).
 
-The old version kept HTML strings in a dict and then called a HuggingFace
-*summarisation* model to invent guides for unknown plants. That model cannot
-answer questions, the API needed a secret key, and the code crashed on start
-(`@app.get` was used before `app` existed). Now the guide is structured data,
-the page builds the HTML, and unknown names get "did you mean ...?" suggestions.
+History:
+- 2025: HTML strings in a dict + a HuggingFace *summarisation* model for unknown
+  plants (it cannot answer questions, needed a secret key, and the file crashed
+  on start because `@app.get` was used before `app` existed).
+- v2.0: structured data in a Python list.
+- v2.1 (now): guides live in the `plant_guides` table and admins edit them at
+  /guide/manage. DEFAULT_GUIDES below is only the STARTER data, copied into an
+  empty table once. Plants we don't have are looked up on Wikipedia
+  (services/wiki.py).
 """
+import re
 from difflib import get_close_matches
 
-PLANTS = [
+from sqlalchemy.orm import Session
+
+from app.models import PlantGuide
+
+DEFAULT_GUIDES = [
     {
         "name": "Rose", "aliases": ["golap"], "kind": "Flowering shrub",
         "season": "Oct to Feb (cool, dry season)", "sunlight": "Full sun, 6+ hours",
@@ -116,18 +125,32 @@ GENERAL_TIPS = [
 ]
 
 
-def _all_names() -> dict[str, dict]:
-    """Map every lowercase name and alias to its plant."""
-    names = {}
-    for plant in PLANTS:
-        names[plant["name"].lower()] = plant
-        for alias in plant["aliases"]:
-            names[alias.lower()] = plant
+def ensure_default_guides(db: Session) -> int:
+    """Copy DEFAULT_GUIDES into the table if it is empty. Returns how many were added."""
+    if db.query(PlantGuide).count():
+        return 0
+    for plant in DEFAULT_GUIDES:
+        db.add(PlantGuide(
+            name=plant["name"], aliases=", ".join(plant["aliases"]), kind=plant["kind"],
+            season=plant["season"], sunlight=plant["sunlight"], water=plant["water"],
+            soil=plant["soil"], spacing=plant["spacing"], tips="\n".join(plant["tips"]),
+        ))
+    db.commit()
+    return len(DEFAULT_GUIDES)
+
+
+def _all_names(db: Session) -> dict[str, PlantGuide]:
+    """Map every lowercase name and alias to its guide (names win over aliases)."""
+    guides = db.query(PlantGuide).all()
+    names = {g.name.lower(): g for g in guides}
+    for guide in guides:
+        for alias in guide.alias_list:
+            names.setdefault(alias.lower(), guide)
     return names
 
 
-def find_plant(query: str) -> tuple[dict | None, list[str]]:
-    """Return (plant or None, suggestions).
+def find_plant(db: Session, query: str) -> tuple[PlantGuide | None, list[str]]:
+    """Return (guide or None, suggestions).
 
     1. exact name or alias, 2. the query contains a name ("rose bush"),
     3. otherwise up to 3 close spellings as suggestions.
@@ -135,12 +158,26 @@ def find_plant(query: str) -> tuple[dict | None, list[str]]:
     query = query.strip().lower()
     if not query:
         return None, []
-    names = _all_names()
+    names = _all_names(db)
     if query in names:
         return names[query], []
-    for name, plant in names.items():
-        if name in query:
-            return plant, []
+    # Whole words only (\b), so "peppermint" does not match the alias "pepper".
+    # Longest names first, so "snake plant" wins over a shorter name inside it.
+    for name in sorted(names, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(name)}\b", query):
+            return names[name], []
     close = get_close_matches(query, names.keys(), n=3, cutoff=0.6)
-    suggestions = list(dict.fromkeys(names[c]["name"] for c in close))
+    suggestions = list(dict.fromkeys(names[c].name for c in close))
     return None, suggestions
+
+
+def name_clashes(db: Session, name: str, aliases: list[str], exclude_id: int | None = None) -> list[str]:
+    """Names/aliases that another guide already uses (so searches stay unambiguous)."""
+    taken = {}
+    for guide in db.query(PlantGuide).all():
+        if guide.id == exclude_id:
+            continue
+        for n in [guide.name, *guide.alias_list]:
+            taken[n.lower()] = guide.name
+    return [f"“{n}” is already used by the {taken[n.lower()]} guide"
+            for n in [name, *aliases] if n.lower() in taken]

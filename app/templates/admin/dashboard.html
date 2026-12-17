@@ -3,7 +3,7 @@
 {% block content %}
 <div class="heading-row">
   <h1>Admin dashboard</h1>
-  <div><a class="btn" href="/admin/chat">💬 Chat inbox</a> <a class="btn ghost" href="/challenges">🏆 Challenges</a></div>
+  <div><a class="btn" href="/admin/chat">💬 Chat inbox</a> <a class="btn ghost" href="/guide/manage">📖 Guides</a> <a class="btn ghost" href="/challenges">🏆 Challenges</a></div>
 </div>
 <div class="grid stats">
   {% for label, value in stats.items() %}<div class="card stat"><span>{{ label }}</span><b>{{ value }}</b></div>{% endfor %}
