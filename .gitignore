@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Local data: never commit databases, secrets or user uploads
+*.db
+*.sqlite
+*.sqlite3
+.env
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
