@@ -2,6 +2,7 @@
 {% block title %}Transactions{% endblock %}
 {% block content %}
 <h1>Transaction history</h1>
+<p class="muted">Paying cash on delivery? You can switch to bKash, Nagad or Card any time before the plant arrives. Cancelled orders show here as Refunded or Cancelled.</p>
 <div class="grid stats">
   <div class="card stat"><span>Paid</span><b>{{ paid | taka }}</b></div>
   <div class="card stat"><span>Pending (cash on delivery)</span><b>{{ pending | taka }}</b></div>
@@ -9,13 +10,18 @@
 </div>
 {% if transactions %}
 <table class="table">
-  <thead><tr><th>Reference</th><th>Date</th><th>Order</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+  <thead><tr><th>Reference</th><th>Date</th><th>Order</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr></thead>
   <tbody>
   {% for t in transactions %}
     <tr><td><code>{{ t.reference }}</code></td><td>{{ t.created_at | when }}</td>
       <td><a href="/orders/{{ t.order_id }}">#{{ t.order_id }}</a> {{ t.order.listing.name }}</td>
       <td>{{ t.method }}</td><td>{{ t.amount | taka }}</td>
-      <td><span class="badge {{ 'green' if t.status == 'Paid' else 'amber' }}">{{ t.status }}</span></td></tr>
+      <td><span class="badge {{ 'green' if t.status == 'Paid' else ('amber' if t.status == 'Pending' else 'grey') }}">{{ t.status }}</span></td>
+      <td>{% if t.status == 'Pending' %}
+        <form method="post" action="/transactions/{{ t.id }}?_method=PUT" class="inline">
+          <select name="method">{% for m in online_methods %}<option>{{ m }}</option>{% endfor %}</select>
+          <button class="btn small">Pay now</button>
+        </form>{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>

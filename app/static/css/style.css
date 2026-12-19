@@ -62,6 +62,21 @@ code { background: var(--green-soft); padding: 1px 6px; border-radius: 6px; font
 .btn.small { padding: 5px 11px; font-size: .88rem; }
 .btn.ghost { background: #fff; color: var(--green-dark); }
 .btn.ghost:hover { background: var(--green-soft); }
+.btn.danger { background: #fff; color: var(--red); border-color: #e6b0aa; }
+.btn.danger:hover { background: #fadbd8; }
+.card.danger { border-color: #f0c4bf; }
+/* v3.0: inline "Edit" panels (a <details> that opens a small form) */
+details.edit { display: inline-block; }
+details.edit > summary { list-style: none; cursor: pointer; }
+details.edit > summary::-webkit-details-marker { display: none; }
+details.edit[open] { display: block; width: 100%; margin-top: 10px; }
+details.edit[open] > summary { margin-bottom: 8px; }
+details.edit .form { background: var(--bg); padding: 12px; border-radius: 10px; }
+.msg .tools { display: inline-flex; gap: 4px; margin-left: 6px; }
+.msg .tools button { background: none; border: 0; padding: 0 2px; cursor: pointer; color: var(--muted); font-size: .78rem; }
+.msg .tools button:hover { color: var(--green-dark); text-decoration: underline; }
+.msg .edited { color: var(--muted); font-size: .75rem; }
+.badge.grey { background: #eceeed; color: #555; }
 
 .badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--green-soft); color: var(--green-dark); }
 .badge.green { background: #d4f0dc; color: #17603a; }
@@ -92,7 +107,11 @@ fieldset { border: 1px solid var(--line); border-radius: 10px; display: grid; ga
 .table th { background: var(--green-soft); font-size: .85rem; }
 .table tr.overdue { background: #fff4f2; }
 .table tr.due { background: #fffaf0; }
-.actions { display: flex; gap: 6px; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
+/* In a table the cell must stay a table cell (or the row lines break), so space the buttons instead. */
+td.actions { display: table-cell; }
+td.actions > form, td.actions > details { display: inline-block; margin: 2px 4px 2px 0; vertical-align: top; }
+td.actions > details[open] { display: block; margin-top: 6px; }
 .facts { border-collapse: collapse; margin: 12px 0; width: 100%; }
 .facts th { text-align: left; width: 34%; padding: 6px 8px; color: var(--muted); font-weight: 600; }
 .facts td { padding: 6px 8px; }

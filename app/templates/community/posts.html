@@ -24,11 +24,22 @@
     <a href="/profile/{{ post.author.username }}"><b>{{ post.author.username }}</b></a>
     <span class="muted small">{{ post.created_at | when }}</span>
     {% if current_user and (current_user.id == post.author_id or current_user.is_admin) %}
-      <form method="post" action="/community/posts/{{ post.id }}/delete" class="push-right"><button class="btn small ghost">Delete</button></form>
+      <form method="post" action="/community/posts/{{ post.id }}?_method=DELETE" class="push-right"
+            onsubmit="return confirm('Delete this post?')"><button class="btn small ghost">Delete</button></form>
     {% endif %}
   </header>
   <h3>{{ post.title }}</h3>
   <p class="pre">{{ post.body }}</p>
+  {% if current_user and current_user.id == post.author_id %}
+  <details class="edit">
+    <summary class="btn small ghost">Edit</summary>
+    <form method="post" action="/community/posts/{{ post.id }}?_method=PUT" class="form">
+      <label>Title <input name="title" required maxlength="150" value="{{ post.title }}"></label>
+      <label>Post <textarea name="body" rows="3" required maxlength="5000">{{ post.body }}</textarea></label>
+      <button class="btn small">Save changes</button>
+    </form>
+  </details>
+  {% endif %}
 </article>
 {% else %}
 <p class="muted">No posts yet. Be the first!</p>

@@ -23,12 +23,21 @@
     {% if current_user %}
       {% if c.id in joined %}
         <span class="badge green">Joined</span>
-        <form method="post" action="/challenges/{{ c.id }}/leave" class="inline"><button class="btn small ghost">Leave</button></form>
+        <form method="post" action="/challenges/{{ c.id }}/participants?_method=DELETE" class="inline"><button class="btn small ghost">Leave</button></form>
       {% else %}
-        <form method="post" action="/challenges/{{ c.id }}/join" class="inline"><button class="btn small">Join</button></form>
+        <form method="post" action="/challenges/{{ c.id }}/participants" class="inline"><button class="btn small">Join</button></form>
       {% endif %}
       {% if current_user.is_admin %}
-        <form method="post" action="/challenges/{{ c.id }}/delete" class="inline"><button class="btn small ghost">Delete</button></form>
+        <form method="post" action="/challenges/{{ c.id }}?_method=DELETE" class="inline"
+              onsubmit="return confirm('Delete this challenge?')"><button class="btn small ghost">Delete</button></form>
+        <details class="edit">
+          <summary class="btn small ghost">Edit</summary>
+          <form method="post" action="/challenges/{{ c.id }}?_method=PUT" class="form">
+            <label>Title <input name="title" required maxlength="150" value="{{ c.title }}"></label>
+            <label>Description <textarea name="description" rows="2" required>{{ c.description }}</textarea></label>
+            <button class="btn small">Save changes</button>
+          </form>
+        </details>
       {% endif %}
     {% endif %}
   </div>

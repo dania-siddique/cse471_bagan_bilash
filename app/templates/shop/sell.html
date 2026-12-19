@@ -24,13 +24,26 @@
       <td><img class="thumb sm" src="{{ p.image_url }}" alt=""></td>
       <td><b>{{ p.name }}</b>{% if p.stock == 0 %} <span class="badge">hidden / sold out</span>{% endif %}</td>
       <td>
-        <form method="post" action="/sell/{{ p.id }}/update" class="inline">
+        <form method="post" action="/sell/{{ p.id }}?_method=PUT" class="inline">
           ৳<input type="number" name="price" value="{{ p.price | int }}" min="1" class="tiny">
           <input type="number" name="stock" value="{{ p.stock }}" min="0" class="tiny"> in stock
           <button class="btn small ghost">Save</button>
         </form>
       </td>
-      <td><form method="post" action="/sell/{{ p.id }}/delete"><button class="btn small ghost">Delete</button></form></td>
+      <td class="actions">
+        <form method="post" action="/sell/{{ p.id }}?_method=DELETE" onsubmit="return confirm('Delete this listing?')"><button class="btn small ghost">Delete</button></form>
+        <details class="edit">
+          <summary class="btn small ghost">Edit all</summary>
+          <form method="post" action="/sell/{{ p.id }}?_method=PUT" enctype="multipart/form-data" class="form">
+            <label>Name <input name="name" required maxlength="100" value="{{ p.name }}"></label>
+            <label>Price (৳) <input type="number" name="price" min="1" step="1" value="{{ p.price | int }}" required></label>
+            <label>Stock <input type="number" name="stock" min="0" value="{{ p.stock }}" required></label>
+            <label>Description <input name="description" maxlength="1000" value="{{ p.description or '' }}"></label>
+            <label>New photo (optional) <input type="file" name="image" accept="image/*"></label>
+            <button class="btn small">Save changes</button>
+          </form>
+        </details>
+      </td>
     </tr>
   {% endfor %}
   </tbody>
@@ -44,7 +57,7 @@
   <tbody>
   {% for o in sales %}
     <tr><td><a href="/orders/{{ o.id }}">#{{ o.id }}</a></td><td>{{ o.listing.name }} × {{ o.quantity }}</td>
-      <td>{{ o.buyer.username }}</td><td>{{ o.total | taka }}</td><td><span class="badge">{{ o.status }}</span></td></tr>
+      <td>{{ o.buyer.username }}</td><td>{{ o.total | taka }}</td><td><span class="badge {{ 'green' if o.status == 'Delivered' else ('grey' if o.status == 'Cancelled') }}">{{ o.status }}</span></td></tr>
   {% endfor %}
   </tbody>
 </table>

@@ -1,7 +1,7 @@
 """Database connection (SQLAlchemy) shared by every feature."""
 from datetime import datetime
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import DATABASE_URL
@@ -36,5 +36,25 @@ def init_db() -> None:
     from app.services.plant_guide import ensure_default_guides  # imported here to avoid a circular import
 
     Base.metadata.create_all(bind=engine)
+    add_missing_columns()
     with SessionLocal() as db:
         ensure_default_guides(db)
+
+
+def add_missing_columns() -> None:
+    """create_all() adds new tables but never new columns to old tables.
+
+    When a later version adds a nullable column (v3.0: chat_messages.edited_at),
+    this adds it to an existing database so nobody has to delete their .db file.
+    A tiny stand-in for a migration tool such as Alembic.
+    """
+    inspector = inspect(engine)
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if not inspector.has_table(table.name):
+                continue
+            existing = {c["name"] for c in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in existing and column.nullable:
+                    kind = column.type.compile(dialect=engine.dialect)
+                    conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{column.name}" {kind}'))

@@ -27,9 +27,23 @@
     {% if d.claimed_by_id %}
       <span class="badge">Claimed by {{ d.claimed_by.username }}</span>
     {% elif current_user and current_user.id != d.donor_id %}
-      <form method="post" action="/donations/{{ d.id }}/claim"><button class="btn small">Claim</button></form>
+      <form method="post" action="/donations/{{ d.id }}/claim?_method=PUT"><button class="btn small">Claim</button></form>
     {% elif current_user %}
       <span class="badge green">Your donation</span>
+      <details class="edit">
+        <summary class="btn small ghost">Edit</summary>
+        <form method="post" action="/donations/{{ d.id }}?_method=PUT" class="form">
+          <label>Plant <input name="plant_type" required maxlength="100" value="{{ d.plant_type }}"></label>
+          <label>Quantity <input type="number" name="quantity" min="1" max="100" value="{{ d.quantity }}" required></label>
+          <label>Pickup area <input name="location" required maxlength="150" value="{{ d.location }}"></label>
+          <label>Note <input name="note" maxlength="500" value="{{ d.note or '' }}"></label>
+          <button class="btn small">Save changes</button>
+        </form>
+      </details>
+    {% endif %}
+    {% if current_user and (current_user.id == d.donor_id or current_user.is_admin) %}
+      <form method="post" action="/donations/{{ d.id }}?_method=DELETE" onsubmit="return confirm('Remove this donation?')">
+        <button class="btn small ghost">Remove</button></form>
     {% endif %}
   </div>
 {% else %}

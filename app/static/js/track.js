@@ -34,7 +34,7 @@
     document.getElementById("track-status").textContent = data.status;
     document.getElementById("track-progress").textContent = data.progress;
     document.getElementById("track-bar").style.width = data.progress + "%";
-    if (data.status === "Delivered" && timer) clearInterval(timer);
+    if ((data.status === "Delivered" || data.status === "Cancelled") && timer) clearInterval(timer);
   }
 
   update();

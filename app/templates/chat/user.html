@@ -3,12 +3,12 @@
 {% block content %}
 <div class="card chat">
   <h1>Ask an admin</h1>
-  <p class="muted">Plant looking sick? Order question? An admin replies here in real time.</p>
+  <p class="muted">Plant looking sick? Order question? An admin replies here in real time. You can edit or delete your own messages.</p>
   <div id="chat-box" class="chat-box" data-me="user">
     {% for m in messages %}
-      <div class="msg {{ 'theirs' if m.from_admin else 'mine' }}">
-        <b>{{ "Admin" if m.from_admin else "You" }}</b> <span class="time">{{ m.created_at.strftime("%I:%M %p") }}</span>
-        <div>{{ m.content }}</div>
+      <div class="msg {{ 'theirs' if m.from_admin else 'mine' }}" data-id="{{ m.id }}" data-mine="{{ 0 if m.from_admin else 1 }}">
+        <b>{{ "Admin" if m.from_admin else "You" }}</b> <span class="time">{{ m.created_at.strftime("%I:%M %p") }}</span>{% if m.edited_at %} <span class="edited">(edited)</span>{% endif %}
+        <div class="text">{{ m.content }}</div>
       </div>
     {% else %}
       <p class="muted empty">No messages yet. Say hello!</p>

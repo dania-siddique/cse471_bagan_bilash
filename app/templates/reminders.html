@@ -26,8 +26,17 @@
         {% else %}in {{ r.days_left }} day{{ "s" if r.days_left != 1 }} ({{ r.next_due.strftime("%d %b") }}){% endif %}
       </td>
       <td class="actions">
-        <form method="post" action="/reminders/{{ r.id }}/watered"><button class="btn small">💧 Watered</button></form>
-        <form method="post" action="/reminders/{{ r.id }}/delete"><button class="btn small ghost">Delete</button></form>
+        <form method="post" action="/reminders/{{ r.id }}/watered?_method=PUT"><button class="btn small">💧 Watered</button></form>
+        <form method="post" action="/reminders/{{ r.id }}?_method=DELETE" onsubmit="return confirm('Delete this reminder?')"><button class="btn small ghost">Delete</button></form>
+        <details class="edit">
+          <summary class="btn small ghost">Edit</summary>
+          <form method="post" action="/reminders/{{ r.id }}?_method=PUT" class="form">
+            <label>Plant <input name="plant_name" required maxlength="100" value="{{ r.plant_name }}"></label>
+            <label>Every (days) <input type="number" name="every_days" min="1" max="60" value="{{ r.every_days }}" required></label>
+            <label>Last watered <input type="date" name="last_watered" value="{{ r.last_watered.isoformat() }}" max="{{ today.isoformat() }}"></label>
+            <button class="btn small">Save changes</button>
+          </form>
+        </details>
       </td>
     </tr>
   {% endfor %}

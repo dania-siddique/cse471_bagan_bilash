@@ -22,6 +22,24 @@ def _safe_next(url: str | None) -> str:
     return "/"
 
 
+def account_errors(db: Session, username: str, email: str, password: str, confirm_password: str) -> list[str]:
+    """Checks for a new account. Also used when an admin creates one (admin.py)."""
+    errors = []
+    if not USERNAME_RE.match(username):
+        errors.append("Username must be 3-30 letters, numbers or underscores.")
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        errors.append("Please enter a valid email address.")
+    if len(password) < 6:
+        errors.append("Password must be at least 6 characters.")
+    if password != confirm_password:
+        errors.append("The two passwords do not match.")
+    if db.query(User).filter(func.lower(User.username) == username.lower()).first():
+        errors.append("That username is already taken.")
+    if db.query(User).filter(User.email == email).first():
+        errors.append("An account with that email already exists.")
+    return errors
+
+
 @router.get("/register")
 def register_form(request: Request):
     return render(request, "auth/register.html", {"form": {}, "errors": []})
@@ -37,19 +55,7 @@ def register(
     db: Session = Depends(get_db),
 ):
     username, email = username.strip(), email.strip().lower()
-    errors = []
-    if not USERNAME_RE.match(username):
-        errors.append("Username must be 3-30 letters, numbers or underscores.")
-    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
-        errors.append("Please enter a valid email address.")
-    if len(password) < 6:
-        errors.append("Password must be at least 6 characters.")
-    if password != confirm_password:
-        errors.append("The two passwords do not match.")
-    if db.query(User).filter(func.lower(User.username) == username.lower()).first():
-        errors.append("That username is already taken.")
-    if db.query(User).filter(User.email == email).first():
-        errors.append("An account with that email already exists.")
+    errors = account_errors(db, username, email, password, confirm_password)
     if errors:
         form = {"username": username, "email": email}
         return render(request, "auth/register.html", {"form": form, "errors": errors}, 400)

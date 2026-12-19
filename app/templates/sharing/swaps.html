@@ -22,7 +22,19 @@
     <tr class="{{ 'muted' if not s.is_open }}">
       <td><b>{{ s.plant_name }}</b> → {{ s.wants }}{% if not s.is_open %} <span class="badge">closed</span>{% endif %}</td>
       <td>{% for i in s.interests %}<div><b>{{ i.user.username }}</b> ({{ i.user.email }}): “{{ i.message }}”</div>{% else %}<span class="muted">Nobody yet</span>{% endfor %}</td>
-      <td>{% if s.is_open %}<form method="post" action="/swaps/{{ s.id }}/close"><button class="btn small ghost">Close</button></form>{% endif %}</td>
+      <td class="actions">
+        {% if s.is_open %}<form method="post" action="/swaps/{{ s.id }}/close?_method=PUT"><button class="btn small ghost">Close</button></form>{% endif %}
+        <form method="post" action="/swaps/{{ s.id }}?_method=DELETE" onsubmit="return confirm('Delete this swap offer?')"><button class="btn small ghost">Delete</button></form>
+        <details class="edit">
+          <summary class="btn small ghost">Edit</summary>
+          <form method="post" action="/swaps/{{ s.id }}?_method=PUT" enctype="multipart/form-data" class="form">
+            <label>I have <input name="plant_name" required maxlength="100" value="{{ s.plant_name }}"></label>
+            <label>I want <input name="wants" required maxlength="150" value="{{ s.wants }}"></label>
+            <label>New photo (optional) <input type="file" name="picture" accept="image/*"></label>
+            <button class="btn small">Save changes</button>
+          </form>
+        </details>
+      </td>
     </tr>
   {% endfor %}
   </tbody>
@@ -41,10 +53,14 @@
     <p class="small">Wants: <b>{{ s.wants }}</b></p>
     <p class="muted small">by <a href="/profile/{{ s.owner.username }}">{{ s.owner.username }}</a> · {{ s.interests | length }} interested</p>
     {% if current_user and current_user.id != s.owner_id %}
-      <form method="post" action="/swaps/{{ s.id }}/interest" class="form">
+      <form method="post" action="/swaps/{{ s.id }}/interests" class="form">
         <input name="message" required maxlength="500" placeholder="I can offer a rose cutting">
         <button class="btn small">I'm interested</button>
       </form>
+    {% endif %}
+    {% if current_user and current_user.is_admin and current_user.id != s.owner_id %}
+      <form method="post" action="/swaps/{{ s.id }}?_method=DELETE" onsubmit="return confirm('Remove this swap offer?')">
+        <button class="btn small ghost">Remove (admin)</button></form>
     {% endif %}
   </div>
 {% else %}

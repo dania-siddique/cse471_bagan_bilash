@@ -4,7 +4,7 @@
 <div class="card narrow">
   <h1>Edit your profile</h1>
   {% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
-  <form method="post" action="/profile/edit" enctype="multipart/form-data" class="form">
+  <form method="post" action="/profile?_method=PUT" enctype="multipart/form-data" class="form">
     <div class="row">
       <img class="avatar lg" src="{{ user.avatar_url }}" alt="Current photo">
       <label>Profile photo <input type="file" name="picture" accept="image/*"></label>
@@ -18,6 +18,16 @@
       <label>New password <input type="password" name="new_password" minlength="6"></label>
     </fieldset>
     <button class="btn">Save</button>
+  </form>
+</div>
+
+<div class="card narrow danger">
+  <h2>Delete account</h2>
+  <p class="muted small">Removes your profile, posts, reminders, donations, swaps and chat. Accounts with orders
+    cannot be deleted, because order and payment records are kept.</p>
+  <form method="post" action="/profile?_method=DELETE" class="form" onsubmit="return confirm('Delete your account for good?')">
+    <label>Type your password to confirm <input type="password" name="password" required></label>
+    <button class="btn danger">Delete my account</button>
   </form>
 </div>
 {% endblock %}

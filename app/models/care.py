@@ -41,5 +41,6 @@ class ChatMessage(Base):
     from_admin = Column(Boolean, default=False, nullable=False)
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=now)
+    edited_at = Column(DateTime, nullable=True)   # v3.0: set when the sender edits it
 
     user = relationship("User")

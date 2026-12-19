@@ -18,9 +18,9 @@
       <h2>{{ selected.display_name }}</h2>
       <div id="chat-box" class="chat-box" data-me="admin" data-conversation="{{ selected.id }}">
         {% for m in messages %}
-          <div class="msg {{ 'mine' if m.from_admin else 'theirs' }}">
-            <b>{{ "Admin" if m.from_admin else selected.username }}</b> <span class="time">{{ m.created_at.strftime("%I:%M %p") }}</span>
-            <div>{{ m.content }}</div>
+          <div class="msg {{ 'mine' if m.from_admin else 'theirs' }}" data-id="{{ m.id }}" data-mine="{{ 1 if m.from_admin else 0 }}">
+            <b>{{ "Admin" if m.from_admin else selected.username }}</b> <span class="time">{{ m.created_at.strftime("%I:%M %p") }}</span>{% if m.edited_at %} <span class="edited">(edited)</span>{% endif %}
+            <div class="text">{{ m.content }}</div>
           </div>
         {% endfor %}
       </div>

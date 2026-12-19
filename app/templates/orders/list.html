@@ -11,9 +11,10 @@
       <td><a href="/orders/{{ o.id }}">#{{ o.id }}</a><br><span class="muted small">{{ o.created_at | when }}</span></td>
       <td>{{ o.listing.name }} × {{ o.quantity }}</td>
       <td>{{ o.total | taka }}</td>
-      <td>{{ o.transaction.method }} · <span class="badge {{ 'green' if o.transaction.status == 'Paid' else 'amber' }}">{{ o.transaction.status }}</span></td>
-      <td><span class="badge {{ 'green' if o.status == 'Delivered' }}">{{ o.status }}</span></td>
-      <td><a class="btn small ghost" href="/orders/{{ o.id }}/track">Track</a></td>
+      <td>{{ o.transaction.method }} · <span class="badge {{ 'green' if o.transaction.status == 'Paid' else ('amber' if o.transaction.status == 'Pending' else 'grey') }}">{{ o.transaction.status }}</span></td>
+      <td><span class="badge {{ 'green' if o.status == 'Delivered' else ('grey' if o.status == 'Cancelled') }}">{{ o.status }}</span></td>
+      <td>{% if o.status != 'Cancelled' %}<a class="btn small ghost" href="/orders/{{ o.id }}/track">Track</a>{% endif %}
+        <a class="btn small ghost" href="/orders/{{ o.id }}">Details</a></td>
     </tr>
   {% endfor %}
   </tbody>

@@ -14,6 +14,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import APP_DIR, SECRET_KEY, UPLOAD_DIR
 from app.controllers import ALL_ROUTERS
 from app.database import init_db
+from app.middleware import MethodOverrideMiddleware
 from app.security import AdminRequired, LoginRequired
 from app.templating import flash, redirect, render
 
@@ -28,6 +29,8 @@ app = FastAPI(title="Bagan Bilash", description="Gardening community and plant m
 
 # Signed cookie that remembers who is logged in (request.session).
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, max_age=14 * 24 * 3600, same_site="lax")
+# <form method="post" action="...?_method=PUT"> becomes a real PUT request (see middleware.py).
+app.add_middleware(MethodOverrideMiddleware)
 
 # Uploads first, so /static/uploads/... is served from UPLOAD_DIR.
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -42,6 +45,8 @@ for router in ALL_ROUTERS:
 
 @app.exception_handler(LoginRequired)
 async def login_required_handler(request: Request, exc: LoginRequired):
+    if request.url.path.startswith("/api/"):   # JavaScript callers get JSON, not a login page
+        return JSONResponse({"detail": "Please log in first."}, status_code=401)
     flash(request, "Please log in first.", "info")
     return redirect(f"/login?next={quote(request.url.path)}")
 

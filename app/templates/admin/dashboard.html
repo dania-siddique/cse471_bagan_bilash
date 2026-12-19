@@ -11,6 +11,16 @@
 </div>
 
 <h2>Members</h2>
+<details class="edit">
+  <summary class="btn small">+ Create an account</summary>
+  <form method="post" action="/admin/users" class="form inline-form">
+    <label>Username <input name="username" required pattern="[A-Za-z0-9_]{3,30}" maxlength="30"></label>
+    <label>Email <input type="email" name="email" required></label>
+    <label>Temporary password <input name="password" required minlength="6"></label>
+    <label class="radio"><input type="checkbox" name="make_admin" value="true"> Admin</label>
+    <button class="btn">Create</button>
+  </form>
+</details>
 <table class="table">
   <thead><tr><th>User</th><th>Email</th><th>Joined</th><th>Role</th><th></th></tr></thead>
   <tbody>
@@ -18,8 +28,10 @@
     <tr><td><a href="/profile/{{ u.username }}">{{ u.username }}</a></td><td>{{ u.email }}</td>
       <td>{{ u.created_at.strftime("%d %b %Y") }}</td>
       <td>{% if u.is_admin %}<span class="badge green">Admin</span>{% else %}Member{% endif %}</td>
-      <td>{% if u.id != current_user.id %}
-        <form method="post" action="/admin/users/{{ u.id }}/toggle-admin"><button class="btn small ghost">{{ "Remove admin" if u.is_admin else "Make admin" }}</button></form>
+      <td class="actions">{% if u.id != current_user.id %}
+        <form method="post" action="/admin/users/{{ u.id }}/role?_method=PUT"><button class="btn small ghost">{{ "Remove admin" if u.is_admin else "Make admin" }}</button></form>
+        <form method="post" action="/admin/users/{{ u.id }}?_method=DELETE"
+              onsubmit="return confirm('Delete {{ u.username }} and everything they posted?')"><button class="btn small danger">Delete</button></form>
       {% endif %}</td></tr>
   {% endfor %}
   </tbody>
@@ -32,7 +44,7 @@
   {% for t in transactions %}
     <tr><td><code>{{ t.reference }}</code></td><td>{{ t.user.username }}</td><td><a href="/orders/{{ t.order_id }}">#{{ t.order_id }}</a></td>
       <td>{{ t.method }}</td><td>{{ t.amount | taka }}</td>
-      <td><span class="badge {{ 'green' if t.status == 'Paid' else 'amber' }}">{{ t.status }}</span></td></tr>
+      <td><span class="badge {{ 'green' if t.status == 'Paid' else ('amber' if t.status == 'Pending' else 'grey') }}">{{ t.status }}</span></td></tr>
   {% else %}
     <tr><td colspan="6" class="muted">No transactions yet.</td></tr>
   {% endfor %}

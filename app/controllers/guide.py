@@ -1,10 +1,12 @@
 """Planting guide (Module 2, Dania): public search page + admin management.
 
-Public:  GET /guide?plant=...      search our guides; if not found, suggestions + Wikipedia
-Admin:   GET /guide/manage          list all guides
-         GET/POST /guide/new        add (can be pre-filled from a Wikipedia result)
-         GET/POST /guide/{id}/edit  edit
-         POST /guide/{id}/delete    delete
+CRUD:
+  read    GET /guide?plant=...   search our guides; if not found, suggestions + Wikipedia
+          GET /guide/manage      admin list of all guides
+  create  POST /guide            (form at GET /guide/new, can be pre-filled from Wikipedia)
+  update  PUT /guide/{id}        (form at GET /guide/{id}/edit)
+  delete  DELETE /guide/{id}
+Everything except reading is admin-only.
 """
 from urllib.parse import quote
 
@@ -88,7 +90,7 @@ def new_form(request: Request, name: str = "", kind: str = "", source: str = "",
     return render(request, "guide/form.html", {"guide": guide, "errors": [], "editing": False})
 
 
-@router.post("/new")
+@router.post("")
 async def create(request: Request, admin: User = Depends(admin_required), db: Session = Depends(get_db)):
     data = _clean(dict(await request.form()))
     errors = _validate(db, data)
@@ -114,7 +116,7 @@ def edit_form(guide_id: int, request: Request, admin: User = Depends(admin_requi
     return render(request, "guide/form.html", {"guide": _guide_or_404(db, guide_id), "errors": [], "editing": True})
 
 
-@router.post("/{guide_id}/edit")
+@router.put("/{guide_id}")
 async def update(guide_id: int, request: Request, admin: User = Depends(admin_required),
                  db: Session = Depends(get_db)):
     guide = _guide_or_404(db, guide_id)
@@ -131,7 +133,7 @@ async def update(guide_id: int, request: Request, admin: User = Depends(admin_re
     return redirect(f"/guide?plant={quote(guide.name)}")
 
 
-@router.post("/{guide_id}/delete")
+@router.delete("/{guide_id}")
 def delete(guide_id: int, request: Request, admin: User = Depends(admin_required),
            db: Session = Depends(get_db)):
     guide = _guide_or_404(db, guide_id)

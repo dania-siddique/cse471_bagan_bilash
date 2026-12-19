@@ -1,4 +1,11 @@
-"""Buyer catalogue and seller dashboard (Module 3, Mahidur), checkout (Akash)."""
+"""Buyer catalogue and seller dashboard (Module 3, Mahidur), checkout (Akash).
+
+CRUD (v3.0):
+  Listings  GET /shop (everyone), GET /sell (your own) · POST /sell
+            PUT /sell/{id} · DELETE /sell/{id}
+  Orders    POST /shop/{id}/buy creates an order; reading, changing and
+            cancelling orders is in orders.py
+"""
 import random
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -136,20 +143,40 @@ def _own_listing(db: Session, listing_id: int, user: User) -> PlantListing:
     return listing
 
 
-@router.post("/sell/{listing_id}/update")
-def update_listing(listing_id: int, request: Request, price: float = Form(...), stock: int = Form(...),
-                   user: User = Depends(login_required), db: Session = Depends(get_db)):
+@router.put("/sell/{listing_id}")
+def update_listing(
+    listing_id: int,
+    request: Request,
+    price: float = Form(...),
+    stock: int = Form(...),
+    name: str | None = Form(None),          # the quick price/stock form leaves these out
+    description: str | None = Form(None),
+    image: UploadFile | None = File(None),
+    user: User = Depends(login_required),
+    db: Session = Depends(get_db),
+):
     listing = _own_listing(db, listing_id, user)
-    if price <= 0 or stock < 0:
-        flash(request, "Price must be above 0 and stock cannot be negative.", "error")
+    if price <= 0 or stock < 0 or (name is not None and not name.strip()):
+        flash(request, "Give a name, a price above 0 and a stock of 0 or more.", "error")
+        return redirect("/sell")
+    try:
+        image_path = save_image(image)   # None = keep the old photo
+    except UploadError as exc:
+        flash(request, str(exc), "error")
         return redirect("/sell")
     listing.price, listing.stock = round(price, 2), stock
+    if name is not None:
+        listing.name = name.strip()[:100]
+    if description is not None:
+        listing.description = description.strip()[:1000]
+    if image_path:
+        listing.image = image_path
     db.commit()
     flash(request, f"{listing.name} updated.")
     return redirect("/sell")
 
 
-@router.post("/sell/{listing_id}/delete")
+@router.delete("/sell/{listing_id}")
 def delete_listing(listing_id: int, request: Request, user: User = Depends(login_required),
                    db: Session = Depends(get_db)):
     listing = _own_listing(db, listing_id, user)

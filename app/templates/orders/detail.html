@@ -2,7 +2,7 @@
 {% block title %}Order #{{ order.id }}{% endblock %}
 {% block content %}
 <div class="card narrow">
-  <h1>Order #{{ order.id }} <span class="badge {{ 'green' if order.status == 'Delivered' }}">{{ order.status }}</span></h1>
+  <h1>Order #{{ order.id }} <span class="badge {{ 'green' if order.status == 'Delivered' else ('grey' if order.status == 'Cancelled') }}">{{ order.status }}</span></h1>
   <div class="row">
     <img class="thumb" src="{{ order.listing.image_url }}" alt="">
     <div><b>{{ order.listing.name }}</b> × {{ order.quantity }}<br>
@@ -16,7 +16,21 @@
     <tr><th>Reference</th><td><code>{{ order.transaction.reference }}</code></td></tr>
     {% if order.delivered_at %}<tr><th>Delivered</th><td>{{ order.delivered_at | when }}</td></tr>{% endif %}
   </table>
-  <a class="btn" href="/orders/{{ order.id }}/track">🚚 Track on map</a>
+  {% if order.status != 'Cancelled' %}<a class="btn" href="/orders/{{ order.id }}/track">🚚 Track on map</a>{% endif %}
   <a class="btn ghost" href="/orders">All orders</a>
+  {% if current_user and (current_user.id == order.buyer_id or current_user.is_admin) and order.status not in ('Delivered', 'Cancelled') %}
+  <form method="post" action="/orders/{{ order.id }}?_method=DELETE" class="inline"
+        onsubmit="return confirm('Cancel this order? Stock goes back to the seller and online payments are refunded.')">
+    <button class="btn danger">Cancel order</button>
+  </form>
+  <details class="edit">
+    <summary class="btn ghost">Change delivery details</summary>
+    <form method="post" action="/orders/{{ order.id }}?_method=PUT" class="form">
+      <label>Address <textarea name="address" rows="2" required minlength="5">{{ order.address }}</textarea></label>
+      <label>Phone <input name="phone" required value="{{ order.phone }}"></label>
+      <button class="btn small">Save</button>
+    </form>
+  </details>
+  {% endif %}
 </div>
 {% endblock %}

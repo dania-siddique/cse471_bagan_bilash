@@ -18,7 +18,7 @@
       <td class="small muted">{{ g.updated_at | when }}</td>
       <td class="actions">
         <a class="btn small ghost" href="/guide/{{ g.id }}/edit">Edit</a>
-        <form method="post" action="/guide/{{ g.id }}/delete" onsubmit="return confirm('Delete this guide?')">
+        <form method="post" action="/guide/{{ g.id }}?_method=DELETE" onsubmit="return confirm('Delete this guide?')">
           <button class="btn small ghost">Delete</button>
         </form>
       </td>

@@ -8,7 +8,7 @@
     <p class="flash info">Based on <a href="{{ guide.source_url }}" target="_blank" rel="noopener">this Wikipedia article</a>.
       Fill in the care details below in your own words.</p>
   {% endif %}
-  <form method="post" action="{{ '/guide/' ~ guide.id ~ '/edit' if editing else '/guide/new' }}" class="form">
+  <form method="post" action="{{ '/guide/' ~ guide.id ~ '?_method=PUT' if editing else '/guide' }}" class="form">
     <div class="two-col">
       <label>Plant name * <input name="name" value="{{ guide.name or '' }}" required minlength="2" maxlength="100"></label>
       <label>Type <input name="kind" value="{{ guide.kind or '' }}" maxlength="100" placeholder="Flowering shrub, Herb, Vegetable…"></label>

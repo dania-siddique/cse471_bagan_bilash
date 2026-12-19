@@ -1,10 +1,15 @@
-"""Profiles and the member directory (Module 1, Dania; account update from Mahidur)."""
+"""Profiles and the member directory (Module 1, Dania; account update from Mahidur).
+
+CRUD: create = POST /register (auth.py) · read = GET /members, /profile/{username}
+      update = PUT /profile · delete = DELETE /profile
+"""
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import PlantListing, Post, SwapRequest, User
 from app.security import hash_password, login_required, verify_password
+from app.services.accounts import delete_user, why_not_deletable
 from app.services.uploads import UploadError, save_image
 from app.templating import flash, redirect, render
 
@@ -24,8 +29,8 @@ def edit_form(request: Request, user: User = Depends(login_required)):
     return render(request, "profile/edit.html", {"user": user, "errors": []})
 
 
-@router.post("/profile/edit")
-def edit_profile(
+@router.put("/profile")
+def update_profile(
     request: Request,
     full_name: str = Form(""),
     email: str = Form(...),
@@ -65,6 +70,24 @@ def edit_profile(
     db.commit()
     flash(request, "Profile updated.")
     return redirect(f"/profile/{user.username}")
+
+
+@router.delete("/profile")
+def delete_account(request: Request, password: str = Form(""), user: User = Depends(login_required),
+                   db: Session = Depends(get_db)):
+    """Delete your own account. Asks for the password so a stray click cannot do it."""
+    if not verify_password(password, user.password_hash):
+        flash(request, "Wrong password, so your account was not deleted.", "error")
+        return redirect("/profile/edit")
+    reason = why_not_deletable(db, user)
+    if reason:
+        flash(request, reason.replace(user.username + " has", "You have"), "error")
+        return redirect("/profile/edit")
+    delete_user(db, user)
+    db.commit()
+    request.session.clear()
+    flash(request, "Your account and everything in it was deleted. Goodbye!", "info")
+    return redirect("/")
 
 
 @router.get("/profile/{username}")
